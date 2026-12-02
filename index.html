@@ -1,1268 +1,428 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class="scroll-smooth">
+<html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>המרכז הבינלאומי לפיננסים | סימולטור איחוד הלוואות וייעוץ פיננסי</title>
-    <!-- טעינת גופן Heebo / Inter מ-Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- טעינת Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Heebo', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: '#FAF8F3',
-                        card: '#FFFFFF',
-                        borderWarm: '#E6E1D6',
-                        petrol: {
-                            DEFAULT: '#0B3635',
-                            light: '#134E4C',
-                            dark: '#072423',
-                        },
-                        sand: {
-                            DEFAULT: '#B4945C',
-                            light: '#F6F0E4',
-                            border: '#DFC9A4',
-                            dark: '#8E713F'
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(11, 54, 53, 0.05)',
-                        'card': '0 10px 30px -5px rgba(11, 54, 53, 0.07)',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #FAF8F3;
-            color: #0B3635;
-            font-family: 'Heebo', sans-serif;
-            overflow-x: hidden;
-        }
-        /* הסתרת חיצים בשדות מספר למראה נקי */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        /* אנימציית מעבר חלקה לפסי התקדמות */
-        .progress-bar-fill {
-            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        /* עיצוב פס גלילה עדין */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FAF8F3;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D5CEBE;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #B4945C;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המרכז הבינלאומי לפיננסים | סימולטור איחוד הלוואות והשארת פרטים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FAF8F3;
+      --cream-soft: #F3EFE6;
+      --teal-dark: #0B3635;
+      --teal-mid: #144A48;
+      --gold: #C2A36B;
+      --gold-soft: #EFE6D3;
+      --glass: rgba(255, 255, 255, 0.88);
+      --glass-strong: rgba(255, 255, 255, 0.95);
+      --text: #132221;
+      --muted: #526362;
+      --border: rgba(194, 163, 107, 0.35);
+      --border-soft: rgba(11, 54, 53, 0.12);
+      --radius: 20px;
+      --shadow: 0 14px 36px rgba(11, 54, 53, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Assistant', sans-serif;
+      color: var(--text);
+      background-color: var(--cream);
+      background-image:
+        linear-gradient(180deg, rgba(250, 248, 243, 0.86) 0%, rgba(250, 248, 243, 0.90) 100%),
+        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 248, 243, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 70px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--teal-dark);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--teal-dark);
+      color: var(--gold-soft);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover { color: var(--teal-mid); }
+
+    .btn-primary {
+      background: var(--teal-dark);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover { background: var(--teal-mid); }
+
+    .btn-outline {
+      background: var(--glass-strong);
+      color: var(--teal-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover { background: var(--gold-soft); }
+
+    .hero { padding: 42px 0 18px; }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #8b6c34;
+      border-bottom: 1.5px solid var(--gold);
+      padding-bottom: 2px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 800;
+      color: var(--teal-dark);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 24px;
+      padding: 24px 0 48px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .result-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .result-header {
+      background: var(--teal-dark);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .result-header h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .result-sub { font-size: 0.88rem; color: var(--gold-soft); }
+    .result-body { padding: 20px 22px; }
+
+    .metric-row { margin-bottom: 16px; }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .metric-label { font-size: 0.92rem; color: var(--muted); font-weight: 600; }
+    .metric-val { font-size: 1.35rem; font-weight: 800; color: var(--teal-dark); }
+
+    .bar-track {
+      height: 8px;
+      background: #e6e2d8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--teal-dark);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.gold { background: var(--gold); }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 0.92rem;
+    }
+
+    .summary-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .summary-table td:last-child {
+      text-align: left;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    .insight-box {
+      background: var(--cream-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .insight-box strong { display: block; color: var(--teal-dark); margin-bottom: 4px; }
+
+    .sim-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sim-toolbar h2 { margin: 0; font-size: 1.25rem; color: var(--teal-dark); }
+
+    .loan-item {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .loan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      font-size: 0.95rem;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #8a2c2c;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inputs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(11, 54, 53, 0.22);
+      border-radius: 11px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal-dark);
+    }
+
+    .target-box {
+      background: var(--cream-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .target-box h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--teal-dark);
+    }
+
+    .lead-section { padding: 12px 0 64px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .full-col { grid-column: 1 / -1; }
+
+    .loans-snapshot {
+      background: var(--cream-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .snapshot-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.92rem;
+    }
+
+    .snapshot-item:last-child { border-bottom: none; }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-msg.ok {
+      display: block;
+      background: #e6f4ef;
+      color: var(--teal-dark);
+      border: 1px solid #8ac5b2;
+    }
+
+    .status-msg.err {
+      display: block;
+      background: #fdeceb;
+      color: #8a2c2c;
+      border: 1px solid #e3a39e;
+    }
+
+    footer {
+      background: var(--teal-dark);
+      color: #e8efee;
+      padding: 24px 0;
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .sim-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .inputs-3, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="antialiased selection:bg-sand-light selection:text-petrol">
-
-    <!-- תפריט ניווט עליון (Sticky Header) -->
-    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-borderWarm transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                
-                <!-- ימין: לוגו ושם החברה -->
-                <a href="#" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-white border border-borderWarm flex items-center justify-center shadow-sm group-hover:border-sand transition-colors">
-                        <!-- אייקון לוגו גיאומטרי נקי -->
-                        <svg class="w-6 h-6 text-petrol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-9h14M5 7c0-1.1.9-2 2-2h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7z" opacity="0.25"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 8H9.5a2.5 2.5 0 000 5h5a2.5 2.5 0 010 5H8"/>
-                        </svg>
-                    </div>
-                    <span class="text-lg sm:text-xl font-bold tracking-tight text-petrol">המרכז הבינלאומי לפיננסים</span>
-                </a>
-
-                <!-- מרכז: קישורי ניווט בדסקטופ -->
-                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-petrol/80">
-                    <a href="#how-it-works" class="hover:text-petrol transition-colors py-2">איך זה עובד</a>
-                    <a href="#simulator" class="text-petrol font-semibold border-b-2 border-sand py-2">סימולטור</a>
-                    <a href="#eligibility-quiz" class="hover:text-petrol transition-colors py-2">מבדק התאמה</a>
-                    <a href="#about" class="hover:text-petrol transition-colors py-2">על העסק</a>
-                    <a href="#faq" class="hover:text-petrol transition-colors py-2">שאלות נפוצות</a>
-                </nav>
-
-                <!-- שמאל: כפתור קריאה לפעולה + תפריט מובייל -->
-                <div class="flex items-center gap-3">
-                    <a href="#contact-form" class="inline-flex items-center gap-2 bg-petrol hover:bg-petrol-light text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-sm transition-all duration-200 hover:shadow-md">
-                        <span>לשיחה ראשונית</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                        </svg>
-                    </a>
-                    
-                    <!-- כפתור המבורגר למובייל -->
-                    <button id="mobile-menu-btn" type="button" class="md:hidden p-2.5 rounded-xl text-petrol hover:bg-sand-light border border-borderWarm transition-colors" aria-label="תפריט ניווט">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- תפריט מובייל נפתח -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-borderWarm px-4 pt-2 pb-5 space-y-2 shadow-lg">
-            <a href="#how-it-works" class="block px-4 py-2.5 rounded-xl text-base font-medium text-petrol hover:bg-cream">איך זה עובד</a>
-            <a href="#simulator" class="block px-4 py-2.5 rounded-xl text-base font-semibold text-petrol bg-sand-light/60">סימולטור איחוד הלוואות</a>
-            <a href="#eligibility-quiz" class="block px-4 py-2.5 rounded-xl text-base font-medium text-petrol hover:bg-cream">מבדק התאמה</a>
-            <a href="#about" class="block px-4 py-2.5 rounded-xl text-base font-medium text-petrol hover:bg-cream">על העסק</a>
-            <a href="#faq" class="block px-4 py-2.5 rounded-xl text-base font-medium text-petrol hover:bg-cream">שאלות נפוצות</a>
-        </div>
-    </header>
-
-    <!-- אזור פתיחה + סימולטור איחוד הלוואות -->
-    <main id="simulator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
-        
-        <!-- כותרת האזור -->
-        <div class="mb-10">
-            <div class="flex items-center gap-2.5 mb-2">
-                <span class="w-6 h-[1.5px] bg-sand inline-block"></span>
-                <span class="text-xs sm:text-sm font-semibold text-sand tracking-wide">כלים באתר</span>
-            </div>
-            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-petrol tracking-tight leading-tight mb-3">
-                סימולטור איחוד הלוואות
-            </h1>
-            <p class="text-base sm:text-lg text-petrol/75 max-w-2xl leading-relaxed">
-                הזינו את ההלוואות הקיימות, ואחר כך את התנאים שהוצעו לכם. הסימולטור יראה את ההשלכה על ההחזר החודשי, על סך הריבית ועל התקופה.
-            </p>
-        </div>
-
-        <!-- פריסת 2 עמודות: ימין (קלט הלוואות), שמאל (תוצאה והשוואה) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
-            <!-- עמודה ימנית (7 עמודות בדסקטופ): ההלוואות הקיימות + ההלוואה המאוחדת -->
-            <div class="lg:col-span-7 space-y-6">
-                
-                <!-- כרטיס ראשי: ההלוואות הקיימות -->
-                <div class="bg-white rounded-3xl border border-borderWarm p-5 sm:p-7 shadow-soft">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-                        <h2 class="text-xl font-bold text-petrol">ההלוואות הקיימות</h2>
-                        
-                        <div class="flex items-center gap-2">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-sand-light text-sand-dark border border-sand-border">
-                                נתוני דוגמה
-                            </span>
-                            <button id="reset-example-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-petrol/80 hover:text-petrol bg-cream hover:bg-borderWarm/50 border border-borderWarm transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                </svg>
-                                <span>איפוס לדוגמה</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- רשימת הלוואות דינמית -->
-                    <div id="loans-container" class="space-y-4">
-                        <!-- יאוכלס דינמית ע"י JavaScript -->
-                    </div>
-
-                    <!-- שורה תחתונה בכרטיס הלוואות: כפתור הוספה + הערה -->
-                    <div class="mt-6 pt-4 border-t border-borderWarm/60 flex flex-wrap items-center justify-between gap-4">
-                        <button id="add-loan-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-borderWarm bg-cream/60 hover:bg-sand-light hover:border-sand text-sm font-semibold text-petrol transition-all">
-                            <span class="text-lg leading-none">+</span>
-                            <span>הוספת הלוואה</span>
-                        </button>
-                        <span id="loans-limit-text" class="text-xs text-petrol/60">אפשר להשוות עד שש הלוואות.</span>
-                    </div>
-                </div>
-
-                <!-- כרטיס תחתון: ההלוואה המאוחדת -->
-                <div class="bg-white rounded-3xl border border-borderWarm p-5 sm:p-7 shadow-soft">
-                    <div class="flex items-center justify-between mb-5">
-                        <div>
-                            <h2 class="text-xl font-bold text-petrol">ההלוואה המאוחדת</h2>
-                            <p class="text-xs sm:text-sm text-petrol/65 mt-0.5">הגדירו את תנאי הפריסה והריבית המשוערים לתוכנית החדשה</p>
-                        </div>
-                        <span class="hidden sm:inline-block px-3 py-1 rounded-full text-xs font-medium bg-petrol/5 text-petrol">תוכנית יעד</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="unified-months" class="block text-xs font-semibold text-petrol/80 mb-1.5">תקופת החזר רצויה (חודשים)</label>
-                            <div class="relative">
-                                <input type="number" id="unified-months" min="6" max="360" value="48" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol focus:ring-2 focus:ring-petrol/10 px-4 py-3 text-base font-bold text-petrol outline-none transition-all">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-petrol/50 font-medium">חודשים</span>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="unified-rate" class="block text-xs font-semibold text-petrol/80 mb-1.5">ריבית שנתית משוערת (%)</label>
-                            <div class="relative">
-                                <input type="number" id="unified-rate" min="0" max="40" step="0.1" value="10.5" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol focus:ring-2 focus:ring-petrol/10 px-4 py-3 text-base font-bold text-petrol outline-none transition-all">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-petrol/50 font-medium">%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- כפתורי קיצור דרך לתקופת פריסה -->
-                    <div class="mt-4 flex flex-wrap items-center gap-2">
-                        <span class="text-xs text-petrol/60 ml-1">פריסה מהירה:</span>
-                        <button type="button" data-preset-months="36" class="preset-month-btn px-3 py-1 rounded-full text-xs font-medium border border-borderWarm hover:border-petrol text-petrol/80 hover:text-petrol transition-colors">3 שנים (36)</button>
-                        <button type="button" data-preset-months="48" class="preset-month-btn px-3 py-1 rounded-full text-xs font-semibold border border-petrol bg-petrol text-white transition-colors">4 שנים (48)</button>
-                        <button type="button" data-preset-months="60" class="preset-month-btn px-3 py-1 rounded-full text-xs font-medium border border-borderWarm hover:border-petrol text-petrol/80 hover:text-petrol transition-colors">5 שנים (60)</button>
-                        <button type="button" data-preset-months="84" class="preset-month-btn px-3 py-1 rounded-full text-xs font-medium border border-borderWarm hover:border-petrol text-petrol/80 hover:text-petrol transition-colors">7 שנים (84)</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- עמודה שמאלית (5 עמודות בדסקטופ): כרטיס התוצאה דביק -->
-            <div class="lg:col-span-5 lg:sticky lg:top-24">
-                <div class="bg-white rounded-3xl border border-borderWarm overflow-hidden shadow-card">
-                    
-                    <!-- כותרת עליונה בירוק נפט כהה (כמו בצילום המסך) -->
-                    <div class="bg-petrol text-white px-6 py-4 flex items-center justify-between">
-                        <h2 class="text-lg font-bold tracking-wide">התוצאה</h2>
-                        <div class="text-xs sm:text-sm font-medium text-white/90 bg-white/10 px-3 py-1 rounded-full">
-                            <span id="summary-total-principal">₪ 67,700</span>
-                            <span class="mx-1.5 opacity-60">•</span>
-                            <span id="summary-unified-months">48 חודשים</span>
-                        </div>
-                    </div>
-
-                    <div class="p-6 space-y-6">
-                        
-                        <!-- השוואת החזר חודשי עם פסי התקדמות -->
-                        <div class="space-y-4">
-                            <!-- החזר חודשי היום -->
-                            <div>
-                                <div class="flex items-baseline justify-between mb-1.5">
-                                    <span class="text-sm font-medium text-petrol/75">החזר חודשי היום</span>
-                                    <span id="current-monthly-display" class="text-xl font-extrabold text-petrol">₪ 2,163</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
-                                    <div id="current-monthly-bar" class="h-full bg-[#B9B3A6] rounded-full progress-bar-fill" style="width: 100%"></div>
-                                </div>
-                            </div>
-
-                            <!-- החזר חודשי בתוכנית המאוחדת -->
-                            <div>
-                                <div class="flex items-baseline justify-between mb-1.5">
-                                    <span class="text-sm font-semibold text-petrol">החזר חודשי בתוכנית המאוחדת</span>
-                                    <span id="unified-monthly-display" class="text-xl font-extrabold text-petrol">₪ 1,783</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
-                                    <div id="unified-monthly-bar" class="h-full bg-petrol rounded-full progress-bar-fill" style="width: 82%"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- טבלת השוואה מפורטת -->
-                        <div class="rounded-2xl border border-borderWarm overflow-hidden text-sm">
-                            <div class="grid grid-cols-3 bg-cream/70 px-4 py-2 text-xs font-semibold text-petrol/65 border-b border-borderWarm">
-                                <div>מדד השוואה</div>
-                                <div class="text-center">בתוכנית המאוחדת</div>
-                                <div class="text-left">היום</div>
-                            </div>
-                            
-                            <!-- שורה 1: סך ריבית -->
-                            <div class="grid grid-cols-3 items-center px-4 py-3 border-b border-borderWarm/70">
-                                <div class="text-petrol/80 font-medium text-xs sm:text-sm">סך ריבית שנותרה</div>
-                                <div id="unified-total-interest" class="text-center font-semibold text-petrol">₪ 15,198</div>
-                                <div id="current-total-interest" class="text-left font-bold text-petrol">₪ 17,874</div>
-                            </div>
-
-                            <!-- שורה 2: סך תשלומים -->
-                            <div class="grid grid-cols-3 items-center px-4 py-3 border-b border-borderWarm/70 bg-cream/30">
-                                <div class="text-petrol/80 font-medium text-xs sm:text-sm">סך התשלומים</div>
-                                <div id="unified-total-payments" class="text-center font-semibold text-petrol">₪ 82,898</div>
-                                <div id="current-total-payments" class="text-left font-bold text-petrol">₪ 85,574</div>
-                            </div>
-
-                            <!-- שורה 3: סיום החוב -->
-                            <div class="grid grid-cols-3 items-center px-4 py-3">
-                                <div class="text-petrol/80 font-medium text-xs sm:text-sm">סיום החוב</div>
-                                <div id="unified-end-months" class="text-center font-semibold text-petrol">48 חודשים</div>
-                                <div id="current-end-months" class="text-left font-bold text-petrol">48 חודשים</div>
-                            </div>
-                        </div>
-
-                        <!-- תיבת תובנה מודגשת בצבע חול עדין -->
-                        <div class="rounded-2xl bg-sand-light/85 border border-sand-border p-4 sm:p-5 space-y-2">
-                            <div id="insight-monthly-diff" class="text-sm sm:text-base font-bold text-petrol">
-                                ההחזר החודשי יורד ב-380 ₪
-                            </div>
-                            <div id="insight-interest-diff" class="text-xs sm:text-sm font-semibold text-petrol/90">
-                                סך הריבית יורד ב-2,676 ₪ לאורך התקופה
-                            </div>
-                            <p id="insight-transparency-note" class="text-xs text-petrol/75 leading-relaxed pt-1 border-t border-sand-border/60">
-                                שימו לב: הורדת ההחזר על ידי הארכת התקופה עלולה להגדיל את סך הריבית הכוללת. התאמה מקצועית של התמהיל מאזנת בין תזרים חודשי נוח לעלות מימון מינימלית.
-                            </p>
-                        </div>
-
-                        <!-- כפתור העברת הנתונים לטופס הפנייה -->
-                        <button id="transfer-to-form-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-petrol hover:bg-petrol-light text-white font-bold text-sm sm:text-base shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2">
-                            <span>העבר נתונים לבדיקת יועץ מומחה</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- הערת גילוי נאות מתחת לכרטיס התוצאה (כמו בתמונה) -->
-                <p class="mt-3 text-[11px] text-petrol/60 leading-relaxed px-2">
-                    הנתונים והתוצאות נשארים בדפדפן ואינם נשלחים לשרת ללא אישורכם. החישוב מבוסס על לוח סילוקין שווה-החזר (שפיצר) ואינו כולל עמלות פירעון מוקדם, ביטוחים או שינויי ריבית עתידיים. אין כאן הצעה או התחייבות למתן אשראי.
-                </p>
-            </div>
-        </div>
-    </main>
-
-    <!-- סקשן: איך זה עובד -->
-    <section id="how-it-works" class="py-16 border-t border-borderWarm bg-white/60">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-2xl mb-12">
-                <div class="flex items-center gap-2.5 mb-2">
-                    <span class="w-6 h-[1.5px] bg-sand inline-block"></span>
-                    <span class="text-xs sm:text-sm font-semibold text-sand">תהליך העבודה שלנו</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-petrol">איך איחוד הלוואות עובד בפועל?</h2>
-                <p class="text-petrol/75 mt-2 text-sm sm:text-base">תהליך מסודר, שקוף וללא אותיות קטנות שהופך פיזור התחייבויות לתוכנית כלכלית אחת ברורה.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- שלב 1 -->
-                <div class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-7 shadow-soft relative">
-                    <div class="w-11 h-11 rounded-2xl bg-sand-light border border-sand-border text-petrol font-extrabold text-lg flex items-center justify-center mb-5">01</div>
-                    <h3 class="text-lg font-bold text-petrol mb-2">מיפוי מלא של ההתחייבויות</h3>
-                    <p class="text-sm text-petrol/75 leading-relaxed">
-                        אנו אוספים את נתוני כל ההלוואות, כרטיסי האשראי והמסגרות הקיימות, ובודקים את הריביות האפקטיביות, עמלות הפירעון וכושר ההחזר החודשי האמיתי שלכם.
-                    </p>
-                </div>
-
-                <!-- שלב 2 -->
-                <div class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-7 shadow-soft relative">
-                    <div class="w-11 h-11 rounded-2xl bg-sand-light border border-sand-border text-petrol font-extrabold text-lg flex items-center justify-center mb-5">02</div>
-                    <h3 class="text-lg font-bold text-petrol mb-2">בניית תמהיל ומכרז ריביות</h3>
-                    <p class="text-sm text-petrol/75 leading-relaxed">
-                        בונים תוכנית איחוד מותאמת אישית (במימון בנקאי, חוץ-בנקאי מוסדר או כנגד נכס קיים) ומנהלים משא ומתן להשגת הריבית הנמוכה ופריסת התשלומים הנוחה ביותר.
-                    </p>
-                </div>
-
-                <!-- שלב 3 -->
-                <div class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-7 shadow-soft relative">
-                    <div class="w-11 h-11 rounded-2xl bg-petrol text-white font-extrabold text-lg flex items-center justify-center mb-5">03</div>
-                    <h3 class="text-lg font-bold text-petrol mb-2">סגירת הלוואות ויציאה לדרך חדשה</h3>
-                    <p class="text-sm text-petrol/75 leading-relaxed">
-                        סוגרים את כל ההלוואות היקרות והמפוזרות, ומעמידים הלוואה אחת מסודרת עם תאריך חיוב קבוע והחזר חודשי שמאפשר לכם לנשום לרווחה.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- סקשן: מבדק התאמה מהיר -->
-    <section id="eligibility-quiz" class="py-16 border-t border-borderWarm">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-3xl border border-borderWarm p-6 sm:p-10 shadow-card">
-                <div class="text-center max-w-xl mx-auto mb-8">
-                    <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-sand-light text-sand-dark border border-sand-border mb-3">בדיקה עצמית ב-30 שניות</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-petrol">מבדק התאמה לאיחוד הלוואות</h2>
-                    <p class="text-sm text-petrol/75 mt-2">ענו על 3 שאלות קצרות כדי לבדוק מהי המסגרת המתאימה ביותר עבורכם</p>
-                </div>
-
-                <div class="space-y-6" id="quiz-questions">
-                    <!-- שאלה 1 -->
-                    <div class="p-4 sm:p-5 rounded-2xl bg-cream/60 border border-borderWarm">
-                        <p class="font-bold text-petrol text-sm sm:text-base mb-3">1. כמה הלוואות או מסגרות אשראי פעילות יש לכם כיום?</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <button type="button" data-q="1" data-val="1" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">הלוואה אחת יקרה</button>
-                            <button type="button" data-q="1" data-val="2" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">2–3 הלוואות</button>
-                            <button type="button" data-q="1" data-val="3" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">4 הלוואות ומעלה / מינוס</button>
-                        </div>
-                    </div>
-
-                    <!-- שאלה 2 -->
-                    <div class="p-4 sm:p-5 rounded-2xl bg-cream/60 border border-borderWarm">
-                        <p class="font-bold text-petrol text-sm sm:text-base mb-3">2. מהו סך ההתחייבויות הכולל (ללא משכנתא ראשונה)?</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <button type="button" data-q="2" data-val="under50" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">עד 50,000 ₪</button>
-                            <button type="button" data-q="2" data-val="50to150" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">50,000 – 150,000 ₪</button>
-                            <button type="button" data-q="2" data-val="over150" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">מעל 150,000 ₪</button>
-                        </div>
-                    </div>
-
-                    <!-- שאלה 3 -->
-                    <div class="p-4 sm:p-5 rounded-2xl bg-cream/60 border border-borderWarm">
-                        <p class="font-bold text-petrol text-sm sm:text-base mb-3">3. האם בבעלותכם (או בבעלות המשפחה) נכס למגורים?</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <button type="button" data-q="3" data-val="yes" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">כן, קיים נכס בבעלות</button>
-                            <button type="button" data-q="3" data-val="no" class="quiz-opt py-2.5 px-4 rounded-xl border border-borderWarm bg-white text-sm font-medium text-petrol hover:border-petrol transition-all">לא, ללא נכס בבעלות</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- תוצאת המבדק (נחשפת לאחר מענה) -->
-                <div id="quiz-result" class="hidden mt-6 p-5 sm:p-6 rounded-2xl bg-sand-light border border-sand-border">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-sand-dark">תוצאת בדיקה ראשונית</span>
-                            <h3 id="quiz-result-title" class="text-lg font-extrabold text-petrol mt-1">התאמה גבוהה לתוכנית איחוד הלוואות</h3>
-                            <p id="quiz-result-desc" class="text-sm text-petrol/80 mt-1"></p>
-                        </div>
-                        <button id="apply-quiz-to-form" type="button" class="shrink-0 px-5 py-3 rounded-xl bg-petrol hover:bg-petrol-light text-white text-sm font-bold transition-colors">
-                            המשך לתיאום שיחה עם הנתונים
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- סקשן: על העסק + שאלות נפוצות -->
-    <section id="about" class="py-16 border-t border-borderWarm bg-white/60">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
-                
-                <!-- על העסק -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-[1.5px] bg-sand inline-block"></span>
-                        <span class="text-xs sm:text-sm font-semibold text-sand">מי אנחנו</span>
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-petrol">המרכז הבינלאומי לפיננסים</h2>
-                    <p class="text-sm sm:text-base text-petrol/80 leading-relaxed">
-                        אנו מתמחים באיחוד הלוואות, מחזור משכנתאות ובניית תמהיל פיננסי מותאם אישית למשקי בית ולבעלי עסקים. המטרה שלנו היא להפוך כאוס של הלוואות, מסגרות וריביות גבוהות להחזר חודשי אחד ברור, יציב ואפשרי.
-                    </p>
-                    <div class="grid grid-cols-2 gap-4 pt-2">
-                        <div class="p-4 rounded-2xl bg-white border border-borderWarm">
-                            <div class="text-2xl font-extrabold text-petrol">100%</div>
-                            <div class="text-xs text-petrol/70 mt-1">שקיפות מלאה בחישוב עלויות וריביות</div>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white border border-borderWarm">
-                            <div class="text-2xl font-extrabold text-petrol">ליווי אישי</div>
-                            <div class="text-xs text-petrol/70 mt-1">מול הבנקים וגופי המימון המובילים</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- שאלות נפוצות (Accordion) -->
-                <div id="faq" class="lg:col-span-7 space-y-3">
-                    <h3 class="text-xl font-bold text-petrol mb-4">שאלות נפוצות</h3>
-                    
-                    <div class="faq-item rounded-2xl bg-white border border-borderWarm overflow-hidden">
-                        <button type="button" class="faq-btn w-full px-5 py-4 text-right flex items-center justify-between font-bold text-petrol text-sm sm:text-base">
-                            <span>האם איחוד הלוואות תמיד מוזיל את העלות הכוללת?</span>
-                            <span class="faq-icon text-sand font-bold text-xl transition-transform">+</span>
-                        </button>
-                        <div class="faq-content hidden px-5 pb-4 text-sm text-petrol/75 leading-relaxed border-t border-borderWarm/50 pt-3">
-                            לא תמיד. איחוד הלוואות נועד בראש ובראשונה להפחית את ההחזר החודשי השוטף ולייצר סדר בתזרים. אם מאריכים משמעותית את תקופת ההלוואה, סך הריבית המצטברת עלול לעלות — לכן בסימולטור שלנו מוצג גם ההחזר החודשי וגם סך הריבית הכוללת בשקיפות מלאה.
-                        </div>
-                    </div>
-
-                    <div class="faq-item rounded-2xl bg-white border border-borderWarm overflow-hidden">
-                        <button type="button" class="faq-btn w-full px-5 py-4 text-right flex items-center justify-between font-bold text-petrol text-sm sm:text-base">
-                            <span>אילו הלוואות ניתן לאחד?</span>
-                            <span class="faq-icon text-sand font-bold text-xl transition-transform">+</span>
-                        </button>
-                        <div class="faq-content hidden px-5 pb-4 text-sm text-petrol/75 leading-relaxed border-t border-borderWarm/50 pt-3">
-                            ניתן לאחד הלוואות בנקאיות, הלוואות מחברות כרטיסי אשראי, הלוואות רכב, יתרות חובה (מינוס) בעו"ש והלוואות חוץ-בנקאיות מוסדרות. לבעלי נכס קיימת גם אפשרות לאיחוד במסגרת משכנתא לכל מטרה בריבית נמוכה משמעותית.
-                        </div>
-                    </div>
-
-                    <div class="faq-item rounded-2xl bg-white border border-borderWarm overflow-hidden">
-                        <button type="button" class="faq-btn w-full px-5 py-4 text-right flex items-center justify-between font-bold text-petrol text-sm sm:text-base">
-                            <span>מה קורה לאחר שאני משאיר פרטים באתר?</span>
-                            <span class="faq-icon text-sand font-bold text-xl transition-transform">+</span>
-                        </button>
-                        <div class="faq-content hidden px-5 pb-4 text-sm text-petrol/75 leading-relaxed border-t border-borderWarm/50 pt-3">
-                            יועץ פיננסי מצוות המרכז עובר על נתוני ההלוואות שהזנתם ויוצר אתכם קשר טלפוני לשיחת היכרות קצרה ללא עלות וללא התחייבות, כדי לבדוק היתכנות מדויקת ולהציג חלופות רלוונטיות.
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- סקשן: טופס השארת פרטים ופנייה לחזרה ללקוח -->
-    <section id="contact-form" class="py-16 border-t border-borderWarm">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-3xl border border-borderWarm shadow-card overflow-hidden">
-                
-                <!-- כותרת טופס -->
-                <div class="bg-petrol text-white px-6 sm:px-10 py-8">
-                    <div class="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <span class="text-xs font-semibold text-sand uppercase tracking-wider">תיאום שיחה ראשונית</span>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">השאירו פרטים לבדיקת תיק אישית</h2>
-                            <p class="text-sm text-white/80 mt-1.5">מלאו את הפרטים האישיים ופרטי ההלוואות כדי שנוכל לחזור אליכם מוכנים עם פתרון מותאם.</p>
-                        </div>
-                        
-                        <!-- כפתור הגדרות לבעל האתר (Webhook / צפייה בלידים) -->
-                        <button id="open-admin-modal" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white/90 border border-white/15 transition-colors flex items-center gap-1.5" title="הגדרות קבלת פניות לבעל האתר">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                            <span>הגדרות קבלת לידים</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- גוף הטופס -->
-                <form id="lead-form" class="p-6 sm:p-10 space-y-8">
-                    
-                    <!-- חלק 1: פרטים אישיים -->
-                    <div>
-                        <h3 class="text-base font-bold text-petrol pb-2 mb-4 border-b border-borderWarm flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-sand-light text-petrol text-xs font-extrabold flex items-center justify-center">1</span>
-                            <span>פרטים אישיים לחזרה</span>
-                        </h3>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="lead-name" class="block text-xs font-semibold text-petrol/80 mb-1.5">שם מלא *</label>
-                                <input type="text" id="lead-name" required placeholder="לדוגמה: ישראל ישראלי" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol px-4 py-3 text-sm text-petrol outline-none transition-all">
-                            </div>
-
-                            <div>
-                                <label for="lead-phone" class="block text-xs font-semibold text-petrol/80 mb-1.5">טלפון נייד *</label>
-                                <input type="tel" id="lead-phone" required placeholder="050-0000000" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol px-4 py-3 text-sm text-petrol outline-none transition-all text-left" dir="ltr">
-                            </div>
-
-                            <div>
-                                <label for="lead-email" class="block text-xs font-semibold text-petrol/80 mb-1.5">אימייל (אופציונלי)</label>
-                                <input type="email" id="lead-email" placeholder="name@example.com" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol px-4 py-3 text-sm text-petrol outline-none transition-all text-left" dir="ltr">
-                            </div>
-
-                            <div>
-                                <label for="lead-employment" class="block text-xs font-semibold text-petrol/80 mb-1.5">סטטוס תעסוקתי</label>
-                                <select id="lead-employment" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol px-4 py-3 text-sm text-petrol outline-none transition-all">
-                                    <option value="שכיר/ה">שכיר/ה</option>
-                                    <option value="עצמאי/ת (עוסק מורשה/פטור)">עצמאי/ת (עוסק מורשה / פטור)</option>
-                                    <option value="בעל/ת חברה בע״מ">בעל/ת חברה בע"מ</option>
-                                    <option value="גמלאי/ת / אחר">גמלאי/ת / אחר</option>
-                                </select>
-                            </div>
-
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-petrol/80 mb-2">האם קיימת בעלות על נכס (דירה/בית)?</label>
-                                <div class="grid grid-cols-2 gap-3 max-w-md">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="lead-property" value="כן, קיים נכס בבעלות" class="peer sr-only">
-                                        <div class="py-2.5 px-4 rounded-xl border border-borderWarm bg-cream/40 peer-checked:bg-petrol peer-checked:text-white peer-checked:border-petrol text-center text-sm font-semibold transition-all">כן, קיים נכס</div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="lead-property" value="לא, ללא נכס בבעלות" checked class="peer sr-only">
-                                        <div class="py-2.5 px-4 rounded-xl border border-borderWarm bg-cream/40 peer-checked:bg-petrol peer-checked:text-white peer-checked:border-petrol text-center text-sm font-semibold transition-all">לא, ללא נכס</div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- חלק 2: פרטי הלוואות והפנייה -->
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-4 border-b border-borderWarm">
-                            <h3 class="text-base font-bold text-petrol flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-full bg-sand-light text-petrol text-xs font-extrabold flex items-center justify-center">2</span>
-                                <span>פרטי ההלוואות ומטרת הפנייה</span>
-                            </h3>
-
-                            <!-- כפתור חכם לייבוא מהסימולטור -->
-                            <button id="import-simulator-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sand-light hover:bg-sand/25 text-petrol border border-sand-border text-xs font-bold transition-colors">
-                                <svg class="w-3.5 h-3.5 text-sand-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                </svg>
-                                <span>ייבוא נתוני ההלוואות מהסימולטור</span>
-                            </button>
-                        </div>
-
-                        <!-- תיבת סיכום הלוואות מיובאות (מתעדכנת אוטומטית) -->
-                        <div id="imported-loans-preview" class="mb-4 p-4 rounded-2xl bg-cream border border-borderWarm text-xs text-petrol/80 space-y-1">
-                            <div class="font-bold text-petrol">נתונים מהסימולטור שיצורפו לפנייה:</div>
-                            <div id="imported-loans-summary-text">3 הלוואות פעילות | סך חוב: 67,700 ₪ | החזר חודשי נוכחי: 2,163 ₪</div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="lead-total-debt" class="block text-xs font-semibold text-petrol/80 mb-1.5">סך התחייבויות משוער (₪)</label>
-                                <input type="text" id="lead-total-debt" value="67,700 ₪" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol px-4 py-3 text-sm font-semibold text-petrol outline-none transition-all">
-                            </div>
-
-                            <div>
-                                <label for="lead-goal" class="block text-xs font-semibold text-petrol/80 mb-1.5">מטרת הפנייה העיקרית</label>
-                                <select id="lead-goal" class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol px-4 py-3 text-sm text-petrol outline-none transition-all">
-                                    <option value="הקטנת ההחזר החודשי">הקטנת ההחזר החודשי</option>
-                                    <option value="סגירת מינוס והלוואות קטנות">סגירת מינוס והלוואות קטנות</option>
-                                    <option value="מחזור משכנתא ואיחוד הלוואות">מחזור משכנתא ואיחוד הלוואות</option>
-                                    <option value="גיוס אשראי לעסק / אחר">גיוס אשראי לעסק / אחר</option>
-                                </select>
-                            </div>
-
-                            <div class="sm:col-span-2">
-                                <label for="lead-notes" class="block text-xs font-semibold text-petrol/80 mb-1.5">הערות נוספות או שעה נוחה לחזרה</label>
-                                <textarea id="lead-notes" rows="3" placeholder="ספרו לנו בקצרה אם יש משהו שחשוב שנדע לפני השיחה (למשל: מועד מועדף לחזרה, הלוואות נוספות וכו')..." class="w-full rounded-2xl border border-borderWarm bg-cream/40 focus:bg-white focus:border-petrol px-4 py-3 text-sm text-petrol outline-none transition-all"></textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- כפתור שליחה -->
-                    <div class="pt-2">
-                        <button type="submit" id="submit-lead-btn" class="w-full py-4 px-6 rounded-2xl bg-petrol hover:bg-petrol-light text-white font-extrabold text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
-                            <span>שליחת פרטים לתיאום שיחה</span>
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                            </svg>
-                        </button>
-                        <p class="text-center text-xs text-petrol/60 mt-3">הפרטים נשמרים בדיסקרטיות מלאה ומשמשים אך ורק לחזרה אליכם בנוגע לפנייה זו.</p>
-                    </div>
-                </form>
-
-                <!-- מסך אישור לאחר שליחת הפנייה -->
-                <div id="lead-confirmation" class="hidden p-6 sm:p-10 space-y-6 bg-cream/40">
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-petrol text-white flex items-center justify-center shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-extrabold text-petrol">הפנייה נקלטה בהצלחה!</h3>
-                            <p class="text-sm text-petrol/80 mt-1">תודה <span id="conf-name" class="font-bold"></span>, פרטי התיק ונתוני הסימולטור נשמרו. ניצור איתך קשר בהקדם למספר <span id="conf-phone" class="font-bold" dir="ltr"></span>.</p>
-                            <div id="webhook-status-badge" class="hidden mt-2 inline-block px-3 py-1 rounded-full text-xs font-semibold bg-sand-light text-petrol border border-sand-border"></div>
-                        </div>
-                    </div>
-
-                    <!-- כרטיס סיכום הפנייה -->
-                    <div class="bg-white rounded-2xl border border-borderWarm p-5 space-y-3">
-                        <div class="flex items-center justify-between border-b border-borderWarm pb-2">
-                            <span class="text-xs font-bold text-petrol">סיכום הפנייה שנשמרה</span>
-                            <button id="copy-summary-btn" type="button" class="text-xs font-semibold text-sand-dark hover:text-petrol underline">העתק סיכום</button>
-                        </div>
-                        <pre id="conf-summary-box" class="text-xs sm:text-sm text-petrol/85 whitespace-pre-wrap font-sans leading-relaxed"></pre>
-                    </div>
-
-                    <!-- כפתורי פעולה מהירים: שליחה בוואטסאפ או פנייה חדשה -->
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <a id="whatsapp-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#1E7E58] hover:bg-[#186848] text-white font-bold text-sm text-center shadow-sm transition-colors flex items-center justify-center gap-2">
-                            <span>שלח את סיכום הפנייה ישירות לוואטסאפ היועץ</span>
-                        </a>
-                        <button id="new-lead-btn" type="button" class="py-3.5 px-5 rounded-2xl border border-borderWarm bg-white hover:bg-cream text-petrol font-semibold text-sm transition-colors">
-                            עריכת פרטים / פנייה חדשה
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- פוטר (Footer) -->
-    <footer class="border-t border-borderWarm bg-white py-10 text-sm text-petrol/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-2.5">
-                <span class="font-bold text-petrol">המרכז הבינלאומי לפיננסים</span>
-                <span>•</span>
-                <span>איחוד הלוואות ותכנון פיננסי</span>
-            </div>
-            <div class="text-xs text-petrol/55">
-                © 2026 כל הזכויות שמורות. המידע באתר הינו אינפורמטיבי ואינו מהווה ייעוץ השקעות או הצעה למתן אשראי.
-            </div>
-        </div>
-    </footer>
-
-    <!-- מודאל הגדרות לבעל האתר (Webhook, מספר וואטסאפ וצפייה בלידים שנשמרו) -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-petrol/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl border border-borderWarm max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
-            <div class="flex items-center justify-between border-b border-borderWarm pb-4">
-                <div>
-                    <h3 class="text-xl font-extrabold text-petrol">הגדרות קבלת פניות (לבעל האתר)</h3>
-                    <p class="text-xs text-petrol/65 mt-0.5">חבר Webhook (כמו Make.com) או הגדר מספר וואטסאפ לקבלת לידים</p>
-                </div>
-                <button id="close-admin-modal" type="button" class="p-2 rounded-xl hover:bg-cream text-petrol">✕</button>
-            </div>
-
-            <div class="space-y-4">
-                <div>
-                    <label for="admin-webhook-url" class="block text-xs font-bold text-petrol mb-1">כתובת Webhook URL (אופציונלי - Make / Zapier / CRM)</label>
-                    <input type="url" id="admin-webhook-url" placeholder="https://hook.eu1.make.com/..." class="w-full rounded-xl border border-borderWarm bg-cream/40 px-3.5 py-2.5 text-sm text-left" dir="ltr">
-                    <p class="text-[11px] text-petrol/60 mt-1">כאשר לקוח ישלח טופס, כל הפרטים האישיים ורשימת ההלוואות יישלחו אוטומטית בפורמט JSON לכתובת זו.</p>
-                </div>
-
-                <div>
-                    <label for="admin-whatsapp-number" class="block text-xs font-bold text-petrol mb-1">מספר וואטסאפ של העסק לקבלת פניות (פורמט בינלאומי, ללא +)</label>
-                    <input type="text" id="admin-whatsapp-number" placeholder="972500000000" class="w-full rounded-xl border border-borderWarm bg-cream/40 px-3.5 py-2.5 text-sm text-left" dir="ltr">
-                </div>
-
-                <div class="flex justify-end">
-                    <button id="save-admin-settings" type="button" class="px-5 py-2.5 rounded-xl bg-petrol text-white text-xs font-bold hover:bg-petrol-light transition-colors">שמור הגדרות בדפדפן</button>
-                </div>
-            </div>
-
-            <!-- רשימת לידים שנשמרו מקומית -->
-            <div class="border-t border-borderWarm pt-4">
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-sm font-bold text-petrol">פניות אחרונות שנשמרו בדפדפן זה (<span id="saved-leads-count">0</span>)</h4>
-                    <button id="clear-saved-leads" type="button" class="text-xs text-red-700 hover:underline">נקה היסטוריה</button>
-                </div>
-                <div id="saved-leads-list" class="space-y-2 max-h-48 overflow-y-auto text-xs">
-                    <p class="text-petrol/50">עדיין לא נשלחו פניות בדפדפן זה.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- הודעת טוסט (Toast Notification) במקום alert -->
-    <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden bg-petrol text-white px-5 py-3 rounded-2xl shadow-lg text-sm font-medium transition-all"></div>
-
-    <script>
-        // ==========================================
-        // ניהול מצב (State) ונתוני דוגמה מדויקים
-        // ==========================================
-        const DEFAULT_LOANS = [
-            { id: 1, principal: 42000, rate: 12.5, months: 48 },
-            { id: 2, principal: 18500, rate: 9.8, months: 30 },
-            { id: 3, principal: 7200, rate: 15, months: 24 }
-        ];
-
-        let loans = JSON.parse(JSON.stringify(DEFAULT_LOANS));
-        let nextLoanId = 4;
-        let lastCalculation = null;
-        let quizAnswers = { 1: null, 2: null, 3: null };
-
-        // ==========================================
-        // פונקציות חישוב פיננסי (לוח שפיצר)
-        // ==========================================
-        function calculateMonthlyPayment(principal, annualRatePercent, months) {
-            if (principal <= 0 || months <= 0) return 0;
-            const monthlyRate = (annualRatePercent / 100) / 12;
-            if (monthlyRate === 0) {
-                return principal / months;
-            }
-            const factor = Math.pow(1 + monthlyRate, months);
-            return (principal * monthlyRate * factor) / (factor - 1);
-        }
-
-        function formatCurrency(num) {
-            return '₪ ' + Math.round(num).toLocaleString('he-IL');
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById('toast-box');
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3200);
-        }
-
-        // ==========================================
-        // רינדור כרטיסי ההלוואות הקיימות
-        // ==========================================
-        function renderLoans() {
-            const container = document.getElementById('loans-container');
-            container.innerHTML = '';
-
-            loans.forEach((loan, index) => {
-                const loanCard = document.createElement('div');
-                loanCard.className = 'rounded-2xl border border-borderWarm bg-cream/35 p-4 sm:p-5 transition-all hover:border-sand/70';
-                
-                loanCard.innerHTML = `
-                    <div class="flex items-center justify-between mb-3.5">
-                        <span class="text-sm font-bold text-petrol">הלוואה ${index + 1}</span>
-                        ${loans.length > 1 ? `
-                            <button type="button" data-remove-id="${loan.id}" class="remove-loan-btn inline-flex items-center gap-1 text-xs font-medium text-petrol/65 hover:text-red-700 transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                </svg>
-                                <span>הסרת הלוואה</span>
-                            </button>
-                        ` : '<span class="text-xs text-petrol/40">הלוואת בסיס</span>'}
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-petrol/75 mb-1">יתרת קרן (₪)</label>
-                            <input type="number" min="0" step="100" data-id="${loan.id}" data-field="principal" value="${loan.principal}" 
-                                class="loan-input w-full rounded-xl border border-borderWarm bg-white focus:border-petrol focus:ring-2 focus:ring-petrol/10 px-3.5 py-2.5 text-sm font-bold text-petrol outline-none transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-petrol/75 mb-1">ריבית שנתית (%)</label>
-                            <input type="number" min="0" max="60" step="0.1" data-id="${loan.id}" data-field="rate" value="${loan.rate}" 
-                                class="loan-input w-full rounded-xl border border-borderWarm bg-white focus:border-petrol focus:ring-2 focus:ring-petrol/10 px-3.5 py-2.5 text-sm font-bold text-petrol outline-none transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-petrol/75 mb-1">חודשים שנותרו</label>
-                            <input type="number" min="1" max="360" step="1" data-id="${loan.id}" data-field="months" value="${loan.months}" 
-                                class="loan-input w-full rounded-xl border border-borderWarm bg-white focus:border-petrol focus:ring-2 focus:ring-petrol/10 px-3.5 py-2.5 text-sm font-bold text-petrol outline-none transition-all">
-                        </div>
-                    </div>
-                `;
-                container.appendChild(loanCard);
-            });
-
-            // עדכון מצב כפתור הוספת הלוואה (מקסימום 6)
-            const addBtn = document.getElementById('add-loan-btn');
-            const limitText = document.getElementById('loans-limit-text');
-            if (loans.length >= 6) {
-                addBtn.disabled = true;
-                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                limitText.textContent = 'הגעתם למקסימום של 6 הלוואות להשוואה.';
-            } else {
-                addBtn.disabled = false;
-                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                limitText.textContent = 'אפשר להשוות עד שש הלוואות.';
-            }
-
-            // חיבור מאזינים לשדות הקלט וכפתורי הסרה
-            document.querySelectorAll('.loan-input').forEach(input => {
-                input.addEventListener('input', (e) => {
-                    const id = Number(e.target.dataset.id);
-                    const field = e.target.dataset.field;
-                    const val = Math.max(0, parseFloat(e.target.value) || 0);
-                    const targetLoan = loans.find(l => l.id === id);
-                    if (targetLoan) {
-                        targetLoan[field] = val;
-                        recalculateSimulator();
-                    }
-                });
-            });
-
-            document.querySelectorAll('.remove-loan-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const id = Number(e.currentTarget.dataset.removeId);
-                    if (loans.length > 1) {
-                        loans = loans.filter(l => l.id !== id);
-                        renderLoans();
-                        recalculateSimulator();
-                    }
-                });
-            });
-        }
-
-        // ==========================================
-        // חישוב ועדכון כרטיס התוצאה בזמן אמת
-        // ==========================================
-        function recalculateSimulator() {
-            let totalPrincipal = 0;
-            let currentMonthlyTotal = 0;
-            let currentTotalPayments = 0;
-            let maxCurrentMonths = 0;
-
-            loans.forEach(loan => {
-                const p = Number(loan.principal) || 0;
-                const r = Number(loan.rate) || 0;
-                const m = Number(loan.months) || 0;
-
-                totalPrincipal += p;
-                if (p > 0 && m > 0) {
-                    const monthly = calculateMonthlyPayment(p, r, m);
-                    currentMonthlyTotal += monthly;
-                    currentTotalPayments += (monthly * m);
-                    if (m > maxCurrentMonths) maxCurrentMonths = m;
-                }
-            });
-
-            const currentTotalInterest = Math.max(0, currentTotalPayments - totalPrincipal);
-
-            // נתוני ההלוואה המאוחדת
-            const unifiedMonths = Math.max(1, parseInt(document.getElementById('unified-months').value) || 48);
-            const unifiedRate = Math.max(0, parseFloat(document.getElementById('unified-rate').value) || 0);
-
-            const unifiedMonthly = calculateMonthlyPayment(totalPrincipal, unifiedRate, unifiedMonths);
-            const unifiedTotalPayments = unifiedMonthly * unifiedMonths;
-            const unifiedTotalInterest = Math.max(0, unifiedTotalPayments - totalPrincipal);
-
-            // עדכון DOM בכרטיס התוצאה
-            document.getElementById('summary-total-principal').textContent = formatCurrency(totalPrincipal);
-            document.getElementById('summary-unified-months').textContent = `${unifiedMonths} חודשים`;
-
-            document.getElementById('current-monthly-display').textContent = formatCurrency(currentMonthlyTotal);
-            document.getElementById('unified-monthly-display').textContent = formatCurrency(unifiedMonthly);
-
-            // חישוב רוחב פסי ההתקדמות
-            const maxMonthly = Math.max(currentMonthlyTotal, unifiedMonthly, 1);
-            document.getElementById('current-monthly-bar').style.width = `${Math.round((currentMonthlyTotal / maxMonthly) * 100)}%`;
-            document.getElementById('unified-monthly-bar').style.width = `${Math.round((unifiedMonthly / maxMonthly) * 100)}%`;
-
-            // עדכון טבלת ההשוואה
-            document.getElementById('unified-total-interest').textContent = formatCurrency(unifiedTotalInterest);
-            document.getElementById('current-total-interest').textContent = formatCurrency(currentTotalInterest);
-
-            document.getElementById('unified-total-payments').textContent = formatCurrency(unifiedTotalPayments);
-            document.getElementById('current-total-payments').textContent = formatCurrency(currentTotalPayments);
-
-            document.getElementById('unified-end-months').textContent = `${unifiedMonths} חודשים`;
-            document.getElementById('current-end-months').textContent = `${maxCurrentMonths} חודשים`;
-
-            // עדכון תיבת התובנה בחול
-            const monthlyDiff = currentMonthlyTotal - unifiedMonthly;
-            const interestDiff = currentTotalInterest - unifiedTotalInterest;
-
-            const monthlyDiffEl = document.getElementById('insight-monthly-diff');
-            if (monthlyDiff >= 0) {
-                monthlyDiffEl.textContent = `ההחזר החודשי יורד ב-${Math.round(monthlyDiff).toLocaleString('he-IL')} ₪`;
-            } else {
-                monthlyDiffEl.textContent = `ההחזר החודשי עולה ב-${Math.round(Math.abs(monthlyDiff)).toLocaleString('he-IL')} ₪ (קיצור תקופה)`;
-            }
-
-            const interestDiffEl = document.getElementById('insight-interest-diff');
-            if (interestDiff >= 0) {
-                interestDiffEl.textContent = `סך הריבית יורד ב-${Math.round(interestDiff).toLocaleString('he-IL')} ₪ לאורך התקופה`;
-            } else {
-                interestDiffEl.textContent = `סך הריבית גדל ב-${Math.round(Math.abs(interestDiff)).toLocaleString('he-IL')} ₪ לאורך התקופה`;
-            }
-
-            lastCalculation = {
-                loansCount: loans.length,
-                totalPrincipal: Math.round(totalPrincipal),
-                currentMonthlyTotal: Math.round(currentMonthlyTotal),
-                unifiedMonthly: Math.round(unifiedMonthly),
-                unifiedMonths,
-                unifiedRate,
-                monthlyDiff: Math.round(monthlyDiff),
-                interestDiff: Math.round(interestDiff)
-            };
-
-            // עדכון תצוגה מקדימה בטופס הפנייה
-            updateFormSimulatorPreview();
-        }
-
-        function updateFormSimulatorPreview() {
-            if (!lastCalculation) return;
-            const previewEl = document.getElementById('imported-loans-summary-text');
-            previewEl.textContent = `${lastCalculation.loansCount} הלוואות פעילות | סך חוב: ${lastCalculation.totalPrincipal.toLocaleString('he-IL')} ₪ | החזר חודשי נוכחי: ${lastCalculation.currentMonthlyTotal.toLocaleString('he-IL')} ₪ (החזר יעד משוער: ${lastCalculation.unifiedMonthly.toLocaleString('he-IL')} ₪)`;
-        }
-
-        function syncSimulatorToForm(scrollToForm = false) {
-            if (!lastCalculation) return;
-            document.getElementById('lead-total-debt').value = `${lastCalculation.totalPrincipal.toLocaleString('he-IL')} ₪`;
-            updateFormSimulatorPreview();
-            if (scrollToForm) {
-                document.getElementById('contact-form').scrollIntoView({ behavior: 'smooth' });
-                showToast('נתוני הסימולטור הועברו בהצלחה לטופס הפנייה');
-            } else {
-                showToast('נתוני ההלוואות עודכנו בטופס');
-            }
-        }
-
-        // ==========================================
-        // מבדק התאמה מהיר (Quiz)
-        // ==========================================
-        document.querySelectorAll('.quiz-opt').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const q = e.currentTarget.dataset.q;
-                const val = e.currentTarget.dataset.val;
-                quizAnswers[q] = val;
-
-                // עיצוב בחירה פעילה לשאלה הנוכחית
-                document.querySelectorAll(`.quiz-opt[data-q="${q}"]`).forEach(opt => {
-                    opt.classList.remove('bg-petrol', 'text-white', 'border-petrol');
-                    opt.classList.add('bg-white', 'text-petrol', 'border-borderWarm');
-                });
-                e.currentTarget.classList.remove('bg-white', 'text-petrol', 'border-borderWarm');
-                e.currentTarget.classList.add('bg-petrol', 'text-white', 'border-petrol');
-
-                // בדיקה אם כל 3 השאלות נענו
-                if (quizAnswers[1] && quizAnswers[2] && quizAnswers[3]) {
-                    const resultBox = document.getElementById('quiz-result');
-                    const titleEl = document.getElementById('quiz-result-title');
-                    const descEl = document.getElementById('quiz-result-desc');
-
-                    resultBox.classList.remove('hidden');
-
-                    if (quizAnswers[3] === 'yes' && (quizAnswers[2] === '50to150' || quizAnswers[2] === 'over150')) {
-                        titleEl.textContent = 'התאמה גבוהה מאוד – מסלול איחוד כנגד נכס או משכנתא משלימה';
-                        descEl.textContent = 'קיום נכס בבעלות מאפשר לרוב לאחד התחייבויות בפריסה ארוכה ובריבית נמוכה משמעותית מהלוואות צרכניות.';
-                    } else if (quizAnswers[1] === '2' || quizAnswers[1] === '3') {
-                        titleEl.textContent = 'התאמה טובה לאיחוד הלוואות בנקאי / חוץ-בנקאי מוסדר';
-                        descEl.textContent = 'איחוד מספר הלוואות להחזר חודשי אחד יאפשר להוריד עומס תזרימי מיידי ולעשות סדר בהתחייבויות.';
-                    } else {
-                        titleEl.textContent = 'מומלץ לבצע בדיקת מחזור והוזלת ריבית';
-                        descEl.textContent = 'גם בהלוואה בודדת ניתן לעיתים לשפר תנאים או לפרוס מחדש בהתאם ליכולת ההחזר החודשית.';
-                    }
-                }
-            });
-        });
-
-        document.getElementById('apply-quiz-to-form').addEventListener('click', () => {
-            if (quizAnswers[3] === 'yes') {
-                const yesRadio = document.querySelector('input[name="lead-property"][value="כן, קיים נכס בבעלות"]');
-                if (yesRadio) yesRadio.checked = true;
-            }
-            const notesEl = document.getElementById('lead-notes');
-            const quizSummary = `[מבדק התאמה: ${quizAnswers[1] === '3' ? '4+ הלוואות' : quizAnswers[1] + ' הלוואות'}, היקף: ${quizAnswers[2]}, נכס: ${quizAnswers[3] === 'yes' ? 'כן' : 'לא'}]`;
-            if (!notesEl.value.includes('[מבדק התאמה')) {
-                notesEl.value = `${quizSummary}\n${notesEl.value}`.trim();
-            }
-            document.getElementById('contact-form').scrollIntoView({ behavior: 'smooth' });
-            showToast('תוצאות מבדק ההתאמה צורפו לטופס');
-        });
-
-        // ==========================================
-        // שליחת טופס הפנייה, שמירה מקומית ו-Webhook
-        // ==========================================
-        document.getElementById('lead-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const name = document.getElementById('lead-name').value.trim();
-            const phone = document.getElementById('lead-phone').value.trim();
-            const email = document.getElementById('lead-email').value.trim();
-            const employment = document.getElementById('lead-employment').value;
-            const property = document.querySelector('input[name="lead-property"]:checked')?.value || 'לא צוין';
-            const totalDebt = document.getElementById('lead-total-debt').value.trim();
-            const goal = document.getElementById('lead-goal').value;
-            const notes = document.getElementById('lead-notes').value.trim();
-
-            if (!name || !phone) {
-                showToast('אנא מלאו שם מלא ומספר טלפון נייד');
-                return;
-            }
-
-            const submitBtn = document.getElementById('submit-lead-btn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span>שומר ושולח פנייה...</span>';
-
-            // בניית פירוט הלוואות טקסטואלי
-            const loansBreakdown = loans.map((l, i) => 
-                `  • הלוואה ${i + 1}: קרן ${Number(l.principal).toLocaleString('he-IL')} ₪ | ריבית ${l.rate}% | ${l.months} חודשים`
-            ).join('\n');
-
-            const fullSummary = 
-`פנייה חדשה - המרכז הבינלאומי לפיננסים
-------------------------------------
-שם מלא: ${name}
-טלפון: ${phone}
-אימייל: ${email || 'לא הוזן'}
-סטטוס תעסוקתי: ${employment}
-בעלות על נכס: ${property}
-סך התחייבויות משוער: ${totalDebt}
-מטרת הפנייה: ${goal}
-
-פירוט הלוואות מהסימולטור:
-${loansBreakdown}
-סה"כ החזר חודשי נוכחי: ${lastCalculation ? lastCalculation.currentMonthlyTotal.toLocaleString('he-IL') : 0} ₪
-יעד בתוכנית מאוחדת: ${lastCalculation ? lastCalculation.unifiedMonthly.toLocaleString('he-IL') : 0} ₪ ל-${lastCalculation ? lastCalculation.unifiedMonths : 48} חודשים
-${notes ? `\nהערות הלקוח:\n${notes}` : ''}`;
-
-            const leadPayload = {
-                timestamp: new Date().toLocaleString('he-IL'),
-                name,
-                phone,
-                email,
-                employment,
-                property,
-                totalDebt,
-                goal,
-                notes,
-                loans,
-                calculation: lastCalculation
-            };
-
-            // שמירה בהיסטוריית לידים מקומית של בעל האתר
-            const savedLeads = JSON.parse(localStorage.getItem('ifc_saved_leads') || '[]');
-            savedLeads.unshift(leadPayload);
-            localStorage.setItem('ifc_saved_leads', JSON.stringify(savedLeads));
-
-            // בדיקה אם מוגדר Webhook חיצוני
-            const webhookUrl = localStorage.getItem('ifc_webhook_url') || '';
-            const webhookBadge = document.getElementById('webhook-status-badge');
-            webhookBadge.classList.add('hidden');
-
-            if (webhookUrl) {
-                try {
-                    await fetch(webhookUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(leadPayload)
-                    });
-                    webhookBadge.textContent = 'הנתונים נשלחו אוטומטית למערכת ה-CRM / Webhook';
-                    webhookBadge.classList.remove('hidden');
-                } catch (err) {
-                    webhookBadge.textContent = 'הפנייה נשמרה מקומית (שליחת Webhook נחסמה ע"י הדפדפן)';
-                    webhookBadge.classList.remove('hidden');
-                }
-            }
-
-            // הצגת מסך אישור הפנייה
-            document.getElementById('conf-name').textContent = name;
-            document.getElementById('conf-phone').textContent = phone;
-            document.getElementById('conf-summary-box').textContent = fullSummary;
-
-            // קישור ישיר לוואטסאפ עם כל הפרטים
-            const waNumber = (localStorage.getItem('ifc_whatsapp_number') || '972500000000').replace(/\D/g, '');
-            const waText = encodeURIComponent(fullSummary);
-            document.getElementById('whatsapp-direct-link').href = `https://wa.me/${waNumber}?text=${waText}`;
-
-            document.getElementById('lead-form').classList.add('hidden');
-            document.getElementById('lead-confirmation').classList.remove('hidden');
-
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<span>שליחת פרטים לתיאום שיחה</span>';
-        });
-
-        // העתקת סיכום הפנייה
-        document.getElementById('copy-summary-btn').addEventListener('click', () => {
-            const text = document.getElementById('conf-summary-box').textContent;
-            const tempArea = document.createElement('textarea');
-            tempArea.value = text;
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempArea);
-            showToast('סיכום הפנייה הועתק ללוח');
-        });
-
-        // חזרה לטופס לעריכה
-        document.getElementById('new-lead-btn').addEventListener('click', () => {
-            document.getElementById('lead-confirmation').classList.add('hidden');
-            document.getElementById('lead-form').classList.remove('hidden');
-        });
-
-        // ==========================================
-        // מודאל הגדרות לבעל האתר (Webhook & Leads)
-        // ==========================================
-        function renderSavedLeadsModal() {
-            const savedLeads = JSON.parse(localStorage.getItem('ifc_saved_leads') || '[]');
-            document.getElementById('saved-leads-count').textContent = savedLeads.length;
-            const listEl = document.getElementById('saved-leads-list');
-
-            if (savedLeads.length === 0) {
-                listEl.innerHTML = '<p class="text-petrol/50">עדיין לא נשלחו פניות בדפדפן זה.</p>';
-                return;
-            }
-
-            listEl.innerHTML = savedLeads.map(lead => `
-                <div class="p-3 rounded-xl bg-cream border border-borderWarm space-y-1">
-                    <div class="flex justify-between font-bold text-petrol">
-                        <span>${lead.name} • <span dir="ltr">${lead.phone}</span></span>
-                        <span class="text-[11px] font-normal text-petrol/60">${lead.timestamp}</span>
-                    </div>
-                    <div class="text-petrol/80">חוב: ${lead.totalDebt} | מטרה: ${lead.goal} | נכס: ${lead.property}</div>
-                </div>
-            `).join('');
-        }
-
-        document.getElementById('open-admin-modal').addEventListener('click', () => {
-            document.getElementById('admin-webhook-url').value = localStorage.getItem('ifc_webhook_url') || '';
-            document.getElementById('admin-whatsapp-number').value = localStorage.getItem('ifc_whatsapp_number') || '';
-            renderSavedLeadsModal();
-            document.getElementById('admin-modal').classList.remove('hidden');
-        });
-
-        document.getElementById('close-admin-modal').addEventListener('click', () => {
-            document.getElementById('admin-modal').classList.add('hidden');
-        });
-
-        document.getElementById('save-admin-settings').addEventListener('click', () => {
-            const url = document.getElementById('admin-webhook-url').value.trim();
-            const wa = document.getElementById('admin-whatsapp-number').value.trim();
-            localStorage.setItem('ifc_webhook_url', url);
-            localStorage.setItem('ifc_whatsapp_number', wa);
-            showToast('הגדרות קבלת הלידים נשמרו בהצלחה');
-            document.getElementById('admin-modal').classList.add('hidden');
-        });
-
-        document.getElementById('clear-saved-leads').addEventListener('click', () => {
-            localStorage.removeItem('ifc_saved_leads');
-            renderSavedLeadsModal();
-            showToast('היסטוריית הפניות נוקתה');
-        });
-
-        // ==========================================
-        // אירועים כלליים (ניווט, אקורדיון, כפתורי סימולטור)
-        // ==========================================
-        document.getElementById('add-loan-btn').addEventListener('click', () => {
-            if (loans.length < 6) {
-                loans.push({ id: nextLoanId++, principal: 15000, rate: 11.0, months: 36 });
-                renderLoans();
-                recalculateSimulator();
-            }
-        });
-
-        document.getElementById('reset-example-btn').addEventListener('click', () => {
-            loans = JSON.parse(JSON.stringify(DEFAULT_LOANS));
-            nextLoanId = 4;
-            document.getElementById('unified-months').value = 48;
-            document.getElementById('unified-rate').value = 10.5;
-            renderLoans();
-            recalculateSimulator();
-            showToast('נתוני הסימולטור אופסו לדוגמה');
-        });
-
-        document.getElementById('unified-months').addEventListener('input', recalculateSimulator);
-        document.getElementById('unified-rate').addEventListener('input', recalculateSimulator);
-
-        document.querySelectorAll('.preset-month-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const m = e.currentTarget.dataset.presetMonths;
-                document.getElementById('unified-months').value = m;
-                document.querySelectorAll('.preset-month-btn').forEach(b => {
-                    b.classList.remove('border-petrol', 'bg-petrol', 'text-white', 'font-semibold');
-                    b.classList.add('border-borderWarm', 'text-petrol/80');
-                });
-                e.currentTarget.classList.remove('border-borderWarm', 'text-petrol/80');
-                e.currentTarget.classList.add('border-petrol', 'bg-petrol', 'text-white', 'font-semibold');
-                recalculateSimulator();
-            });
-        });
-
-        document.getElementById('transfer-to-form-btn').addEventListener('click', () => {
-            syncSimulatorToForm(true);
-        });
-
-        document.getElementById('import-simulator-btn').addEventListener('click', () => {
-            syncSimulatorToForm(false);
-        });
-
-        // תפריט מובייל
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-            document.getElementById('mobile-menu').classList.toggle('hidden');
-        });
-
-        document.querySelectorAll('#mobile-menu a').forEach(link => {
-            link.addEventListener('click', () => {
-                document.getElementById('mobile-menu').classList.add('hidden');
-            });
-        });
-
-        // אקורדיון שאלות נפוצות
-        document.querySelectorAll('.faq-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const content = btn.nextElementSibling;
-                const icon = btn.querySelector('.faq-icon');
-                const isOpen = !content.classList.contains('hidden');
-                
-                document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
-                document.querySelectorAll('.faq-icon').forEach(i => i.textContent = '+');
-
-                if (!isOpen) {
-                    content.classList.remove('hidden');
-                    icon.textContent = '−';
-                }
-            });
-        });
-
-        // אתחול ראשוני בטעינת הדף
-        window.addEventListener('DOMContentLoaded', () => {
-            renderLoans();
-            recalculateSimulator();
-        });
-    </script>
-</body>
-</html>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">IFC</span>
+        <span>המרכז הבינלאומי לפיננסים</span>
+      </a>
+      <nav class="nav-links">
