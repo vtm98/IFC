@@ -1083,3 +1083,75 @@
   </script>
 </body>
 </html>
+<script>
+function sendLeadForm() {
+  const btn = document.getElementById('cleanSubmitBtn');
+  const statusBox = document.getElementById('formStatusMessage');
+
+  // שינוי מצב הכפתור בזמן שליחה
+  btn.disabled = true;
+  btn.innerText = 'שולח פרטים...';
+  btn.style.opacity = '0.7';
+
+  // יצירת טופס דינמי שנשלח לתוך ה-iframe הנסתר (עוקף חסימות CORS של FormSubmit)
+  const hiddenForm = document.createElement('form');
+  hiddenForm.action = 'https://formsubmit.co/offcolix@gmail.com';
+  hiddenForm.method = 'POST';
+  hiddenForm.target = 'hidden_iframe';
+
+  // הגדרות FormSubmit (ללא קפצ'ה, תצוגת טבלה מסודרת במייל)
+  const settings = {
+    '_subject': 'פנייה חדשה - המרכז הבינלאומי לפיננסים',
+    '_captcha': 'false',
+    '_template': 'table'
+  };
+
+  for (const [key, value] of Object.entries(settings)) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = key;
+    input.value = value;
+    hiddenForm.appendChild(input);
+  }
+
+  // איסוף כל השדות (input, select, textarea) מתוך הדף או הטופס הקיים
+  const fields = document.querySelectorAll('input, select, textarea');
+  fields.forEach((field, index) => {
+    if (field.type === 'button' || field.type === 'submit' || !field.value) return;
+    
+    const hiddenInput = document.createElement('input');
+    hiddenInput.type = 'hidden';
+    // שימוש בשם השדה, או ב-placeholder, או במספר סידורי כדי שהמייל ייראה ברור
+    hiddenInput.name = field.name || field.id || field.placeholder || `שדה_${index + 1}`;
+    hiddenInput.value = field.value;
+    hiddenForm.appendChild(hiddenInput);
+  });
+
+  // הוספת סיכום ההלוואות אם קיים אלמנט כזה בדף
+  const summaryBox = document.querySelector('[class*="summary"], [id*="summary"]');
+  if (summaryBox && summaryBox.innerText.trim() !== '') {
+    const summaryInput = document.createElement('input');
+    summaryInput.type = 'hidden';
+    summaryInput.name = 'סיכום_הלוואות_מהסימולטור';
+    summaryInput.value = summaryBox.innerText.trim();
+    hiddenForm.appendChild(summaryInput);
+  }
+
+  document.body.appendChild(hiddenForm);
+  hiddenForm.submit();
+  document.body.removeChild(hiddenForm);
+
+  // הצגת אישור שליחה ללקוח
+  setTimeout(() => {
+    btn.innerText = 'הפרטים נשלחו בהצלחה ✓';
+    btn.style.backgroundColor = '#1b5e20';
+    btn.style.opacity = '1';
+
+    statusBox.style.display = 'block';
+    statusBox.style.backgroundColor = '#e8f5e9';
+    statusBox.style.color = '#1b5e20';
+    statusBox.style.border = '1px solid #c8e6c9';
+    statusBox.innerText = 'תודה! הפרטים ונתוני ההלוואות הועברו בהצלחה. נציג יחזור אליך בהקדם.';
+  }, 800);
+}
+</script>
