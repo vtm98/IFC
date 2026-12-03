@@ -3,1155 +3,392 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>המרכז הבינלאומי לפיננסים | סימולטור איחוד הלוואות והשארת פרטים</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>המרכז הבינלאומי לפיננסים | בדיקה ושליחת פרטים</title>
   <style>
-    :root {
-      --cream: #FAF8F3;
-      --cream-soft: #F3EFE6;
-      --teal-dark: #0B3635;
-      --teal-mid: #144A48;
-      --gold: #C2A36B;
-      --gold-soft: #EFE6D3;
-      --glass: rgba(255, 255, 255, 0.88);
-      --glass-strong: rgba(255, 255, 255, 0.96);
-      --text: #132221;
-      --muted: #526362;
-      --border: rgba(194, 163, 107, 0.36);
-      --border-soft: rgba(11, 54, 53, 0.12);
-      --radius: 20px;
-      --shadow: 0 14px 36px rgba(11, 54, 53, 0.08);
-    }
-
     * {
       box-sizing: border-box;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       margin: 0;
-      font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--text);
-      background-color: var(--cream);
-      background-image:
-        linear-gradient(180deg, rgba(250, 248, 243, 0.88) 0%, rgba(250, 248, 243, 0.92) 100%),
-        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      line-height: 1.55;
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f6f7f5;
+      color: #16231e;
+      line-height: 1.5;
     }
 
-    /* הסתרת חיצים בשדות מספר למראה נקי */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* תפריט עליון */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(250, 248, 243, 0.93);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .nav-inner {
+    .topbar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e5e8e6;
+      padding: 12px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      min-height: 72px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      text-decoration: none;
-      color: var(--teal-dark);
-      font-weight: 800;
-      font-size: 1.12rem;
+      font-weight: 700;
+      font-size: 18px;
     }
 
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--teal-dark);
-      color: var(--gold-soft);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.95rem;
-      flex-shrink: 0;
+    .brand-badge {
+      background-color: #0b2e26;
+      color: #ffffff;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
     }
 
     .nav-links {
       display: flex;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: color 0.2s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--teal-mid);
-    }
-
-    .btn-primary {
-      background: var(--teal-dark);
-      color: #ffffff;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 22px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--teal-mid);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-outline {
-      background: var(--glass-strong);
-      color: var(--teal-dark);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      background: var(--gold-soft);
-    }
-
-    .btn-outline:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* פתיחה */
-    .hero {
-      padding: 40px 0 18px;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #8b6c34;
-      border-bottom: 1.5px solid var(--gold);
-      padding-bottom: 2px;
-      margin-bottom: 10px;
-    }
-
-    h1 {
-      margin: 0 0 10px;
-      font-size: clamp(2rem, 4vw, 2.8rem);
-      font-weight: 800;
-      color: var(--teal-dark);
-      line-height: 1.15;
-    }
-
-    .hero p {
-      margin: 0;
-      max-width: 740px;
-      color: var(--muted);
-      font-size: 1.06rem;
-    }
-
-    /* פריסת סימולטור */
-    .sim-grid {
-      display: grid;
-      grid-template-columns: 390px 1fr;
       gap: 24px;
-      padding: 24px 0 44px;
-      align-items: start;
+      font-size: 14px;
+      color: #3a4641;
     }
 
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 22px;
-    }
-
-    .result-card {
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      position: sticky;
-      top: 92px;
-    }
-
-    .result-header {
-      background: var(--teal-dark);
+    .nav-cta {
+      background-color: #0b2e26;
       color: #ffffff;
-      padding: 18px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .result-header h2 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .result-sub {
-      font-size: 0.86rem;
-      color: var(--gold-soft);
-      font-weight: 600;
-    }
-
-    .result-body {
-      padding: 20px 22px;
-    }
-
-    .metric-row {
-      margin-bottom: 16px;
-    }
-
-    .metric-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .metric-label {
-      font-size: 0.92rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .metric-val {
-      font-size: 1.32rem;
-      font-weight: 800;
-      color: var(--teal-dark);
-    }
-
-    .bar-track {
-      height: 8px;
-      background: #e6e2d8;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--teal-dark);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .bar-fill.gold {
-      background: var(--gold);
-    }
-
-    .summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 18px 0;
-      font-size: 0.92rem;
-    }
-
-    .summary-table td {
-      padding: 9px 4px;
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .summary-table td:last-child {
-      text-align: left;
-      font-weight: 700;
-      color: var(--teal-dark);
-    }
-
-    .insight-box {
-      background: var(--cream-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-
-    .insight-box strong {
-      display: block;
-      color: var(--teal-dark);
-      margin-bottom: 4px;
-      font-size: 0.98rem;
-    }
-
-    .sim-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .sim-toolbar h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--teal-dark);
-    }
-
-    .loan-item {
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
-
-    .loan-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-weight: 700;
-      color: var(--teal-dark);
-      font-size: 0.95rem;
-    }
-
-    .remove-btn {
-      background: none;
       border: none;
-      color: #8a2c2c;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 8px;
     }
 
-    .remove-btn:hover {
-      background: rgba(138, 44, 44, 0.08);
+    .container {
+      max-width: 1040px;
+      margin: 28px auto;
+      background-color: #ffffff;
+      border: 1px solid #e5e8e6;
+      border-radius: 16px;
+      padding: 28px;
     }
 
-    .inputs-3 {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 24px;
+      margin-bottom: 18px;
     }
 
-    .inputs-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
     }
 
-    label.field-label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 5px;
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #26332e;
     }
 
     input,
     select,
     textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid rgba(11, 54, 53, 0.22);
-      border-radius: 11px;
-      background: #ffffff;
+      padding: 11px 14px;
+      border: 1px solid #d5dbd8;
+      border-radius: 10px;
+      font-size: 14px;
       font-family: inherit;
-      font-size: 0.96rem;
-      color: var(--text);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      background-color: #ffffff;
+      color: #16231e;
     }
 
     input:focus,
     select:focus,
     textarea:focus {
       outline: none;
-      border-color: var(--teal-dark);
-      box-shadow: 0 0 0 3px rgba(11, 54, 53, 0.08);
+      border-color: #0b2e26;
     }
 
-    .target-box {
-      background: var(--cream-soft);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 16px;
+    textarea {
+      min-height: 86px;
+      resize: vertical;
     }
 
-    .target-box h3 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      color: var(--teal-dark);
+    .summary-box {
+      margin-top: 22px;
+      background-color: #f3efe4;
+      border: 1px solid #e6dec8;
+      border-radius: 12px;
+      padding: 18px 20px;
     }
 
-    /* טופס השארת פרטים */
-    .lead-section {
-      padding: 12px 0 64px;
+    .summary-header {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 12px;
+      color: #16231e;
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-
-    .full-col {
-      grid-column: 1 / -1;
-    }
-
-    .loans-snapshot {
-      background: var(--cream-soft);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 4px;
-    }
-
-    .snapshot-item {
+    .loan-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border-soft);
-      font-size: 0.92rem;
-    }
-
-    .snapshot-item:last-child {
-      border-bottom: none;
-    }
-
-    .status-msg {
-      margin-top: 8px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      font-weight: 600;
-      display: none;
-      white-space: pre-line;
-    }
-
-    .status-msg.ok {
-      display: block;
-      background: #e6f4ef;
-      color: var(--teal-dark);
-      border: 1px solid #8ac5b2;
-    }
-
-    .status-msg.err {
-      display: block;
-      background: #fdeceb;
-      color: #8a2c2c;
-      border: 1px solid #e3a39e;
-    }
-
-    footer {
-      background: var(--teal-dark);
-      color: #e8efee;
-      padding: 24px 0;
-      font-size: 0.9rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
+      padding: 10px 4px;
+      border-top: 1px solid #e4dcc6;
+      font-size: 13.5px;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 920px) {
-      .sim-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .result-card {
-        position: static;
-      }
-
-      .nav-links {
-        display: none;
-      }
+    .actions-row {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
     }
 
-    @media (max-width: 600px) {
-      .inputs-3,
-      .inputs-2,
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
+    .submit-btn {
+      background-color: #0b2e26;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 34px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .submit-btn:disabled {
+      cursor: default;
+    }
+
+    .status-box {
+      display: none;
+      margin-top: 16px;
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .status-success {
+      display: block;
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #c8e6c9;
+    }
+
+    .status-error {
+      display: block;
+      background-color: #fdecea;
+      color: #b71c1c;
+      border: 1px solid #f5c6cb;
     }
   </style>
 </head>
 <body>
-  <!-- סרגל ניווט עליון -->
-  <header>
-    <div class="container nav-inner">
-      <a class="brand" href="#">
-        <span class="brand-mark">IFC</span>
-        <span>המרכז הבינלאומי לפיננסים</span>
-      </a>
-      <nav class="nav-links" aria-label="ניווט ראשי">
-        <a href="#simulator">סימולטור</a>
-        <a href="#contact-form">השארת פרטים</a>
-      </nav>
-      <a class="btn-primary" href="#contact-form">לשיחה ראשונית ←</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">IFC</span>
+      <span>המרכז הבינלאומי לפיננסים</span>
     </div>
+    <nav class="nav-links">
+      <span>השארת פרטים</span>
+      <span>סימולטור</span>
+    </nav>
+    <button type="button" class="nav-cta" onclick="document.getElementById('leadForm').scrollIntoView({ behavior: 'smooth' })">
+      ← לשיחה ראשונית
+    </button>
   </header>
 
   <main class="container">
-    <!-- כותרת ראשית -->
-    <section class="hero">
-      <span class="eyebrow">כלים באתר · ייעוץ פיננסי ותכנון אשראי</span>
-      <h1>סימולטור איחוד הלוואות</h1>
-      <p>
-        הזינו את ההלוואות הקיימות ואת תנאי האיחוד המשוערים, בדקו את ההשפעה על ההחזר החודשי וסך הריבית, והשאירו פרטים שיישלחו ישירות למייל
-        <strong>offcolix@gmail.com</strong>.
-      </p>
-    </section>
-
-    <!-- סימולטור איחוד הלוואות -->
-    <section id="simulator" class="sim-grid" aria-label="סימולטור איחוד הלוואות">
-      <!-- כרטיס תוצאות -->
-      <aside class="result-card" aria-live="polite">
-        <div class="result-header">
-          <h2>התוצאה</h2>
-          <span class="result-sub" id="summaryBadge">₪ 0 · 0 חודשים</span>
-        </div>
-        <div class="result-body">
-          <div class="metric-row">
-            <div class="metric-top">
-              <span class="metric-label">החזר חודשי היום</span>
-              <span class="metric-val" id="currentMonthly">₪ 0</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" id="currentBar" style="width: 100%;"></div>
-            </div>
-          </div>
-
-          <div class="metric-row">
-            <div class="metric-top">
-              <span class="metric-label">החזר חודשי בתוכנית המאוחדת</span>
-              <span class="metric-val" id="consolidatedMonthly">₪ 0</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill gold" id="consolidatedBar" style="width: 70%;"></div>
-            </div>
-          </div>
-
-          <table class="summary-table">
-            <tbody>
-              <tr>
-                <td>מספר הלוואות פעילות</td>
-                <td id="loansCountVal">0</td>
-              </tr>
-              <tr>
-                <td>סך ריבית שנותרה היום</td>
-                <td id="currentTotalInterest">₪ 0</td>
-              </tr>
-              <tr>
-                <td>סך ריבית בתוכנית המאוחדת</td>
-                <td id="consolidatedTotalInterest">₪ 0</td>
-              </tr>
-              <tr>
-                <td>סך התשלומים שנותרו היום</td>
-                <td id="currentTotalPayable">₪ 0</td>
-              </tr>
-              <tr>
-                <td>סך התשלומים בתוכנית המאוחדת</td>
-                <td id="consolidatedTotalPayable">₪ 0</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="insight-box" id="insightBox">
-            <strong>סיכום השוואה</strong>
-            הזינו נתוני הלוואות כדי לראות את השינוי בהחזר החודשי ובסך הריבית.
-          </div>
-        </div>
-      </aside>
-
-      <!-- ניהול הלוואות ותנאי איחוד -->
-      <div class="card">
-        <div class="sim-toolbar">
-          <h2>ההלוואות הקיימות</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-outline" id="sampleBtn">נתוני דוגמה</button>
-            <button type="button" class="btn-outline" id="resetBtn">איפוס</button>
-          </div>
+    <form id="leadForm" onsubmit="handleFormSubmit(event)">
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="contactMethod">אופן יצירת קשר מועדף</label>
+          <select id="contactMethod" name="אופן_יצירת_קשר">
+            <option value="שיחת טלפון" selected>שיחת טלפון</option>
+            <option value="וואטסאפ">וואטסאפ</option>
+            <option value="מייל">מייל</option>
+          </select>
         </div>
 
-        <div id="loansContainer"></div>
-
-        <button type="button" class="btn-outline" id="addLoanBtn">+ הוספת הלוואה (עד 8)</button>
-
-        <div class="target-box">
-          <h3>תנאי ההלוואה המאוחדת המשוערים</h3>
-          <div class="inputs-3">
-            <div>
-              <label class="field-label" for="targetRate">ריבית שנתית (%)</label>
-              <input type="number" id="targetRate" step="0.1" min="0" max="40" value="8.5" />
-            </div>
-            <div>
-              <label class="field-label" for="targetMonths">תקופה (חודשים)</label>
-              <input type="number" id="targetMonths" min="6" max="240" value="60" />
-            </div>
-            <div>
-              <label class="field-label" for="extraAmount">תוספת / עמלה (₪)</label>
-              <input type="number" id="extraAmount" min="0" step="100" value="0" />
-            </div>
-          </div>
+        <div class="field-group">
+          <label for="clientEmail">אימייל ליצירת קשר</label>
+          <input type="email" id="clientEmail" name="אימייל_לקוח" value="nivamiri98@gmail.com" required />
         </div>
       </div>
-    </section>
 
-    <!-- אזור שליחה נקי עם כפתור יחיד -->
-<div class="submit-container" style="margin-top: 24px; text-align: left;">
-  <button type="button" id="cleanSubmitBtn" onclick="sendLeadForm()" style="
-    background-color: #0b2e26;
-    color: #ffffff;
-    border: none;
-    border-radius: 999px;
-    padding: 14px 36px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.2s;
-  ">
-    שליחת פרטים לבדיקה
-  </button>
-</div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="netIncome">הכנסה חודשית נטו (₪)</label>
+          <input type="number" id="netIncome" name="הכנסה_חודשית_נטו" value="20000" required />
+        </div>
 
-<!-- הודעת סטטוס נקייה למשתמש -->
-<div id="formStatusMessage" style="
-  display: none;
-  margin-top: 16px;
-  padding: 14px 20px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 500;
-"></div>
+        <div class="field-group">
+          <label for="hasProperty">האם יש בבעלותך נכס / דירה? *</label>
+          <select id="hasProperty" name="בעלות_על_נכס" required>
+            <option value="לא" selected>לא</option>
+            <option value="כן">כן</option>
+          </select>
+        </div>
+      </div>
 
-<!-- iframe נסתר שמונע חסימת CORS ומעביר את הטופס ברקע בלי לרענן את העמוד -->
-<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="bankConduct">התנהלות בנקאית / BDI</label>
+          <select id="bankConduct" name="התנהלות_בנקאית_BDI">
+            <option value="תקינה" selected>תקינה</option>
+            <option value="חריגות קלות">חריגות קלות</option>
+            <option value="מוגבל / בעייתי">מוגבל / בעייתי</option>
+          </select>
+        </div>
 
-      // חישוב החזר חודשי לפי לוח שפיצר
-      function calcMonthlyPayment(principal, annualRate, months) {
-        const p = Math.max(0, Number(principal) || 0);
-        const n = Math.max(0, Math.round(Number(months) || 0));
-        const r = (Math.max(0, Number(annualRate) || 0) / 100) / 12;
-        if (p === 0 || n === 0) return 0;
-        if (r === 0) return p / n;
-        return (p * r) / (1 - Math.pow(1 + r, -n));
+        <div class="field-group">
+          <label for="employmentStatus">סטטוס תעסוקתי</label>
+          <select id="employmentStatus" name="סטטוס_תעסוקתי">
+            <option value="שכיר" selected>שכיר</option>
+            <option value="עצמאי">עצמאי</option>
+            <option value="שכיר + עצמאי">שכיר + עצמאי</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="notes">הערות נוספות / מטרת האיחוד</label>
+        <textarea
+          id="notes"
+          name="הערות_ומטרת_האיחוד"
+          placeholder="למשל: להוריד החזר חודשי מתחת ל-1,800 ש״ח, לסגור מינוס..."
+        ></textarea>
+      </div>
+
+      <section class="summary-box" id="loansSummary">
+        <div class="summary-header" id="summaryHeadline">
+          3 הלוואות | סך קרן: ₪ 67,700 | החזר נוכחי: ₪ 2,163/חודש | ריבית ממוצעת: 12.0%
+        </div>
+        <div class="loan-row">
+          <span><strong>הלוואה 1:</strong> קרן ₪ 42,000 · ריבית 12.5% · 48 חודשים</span>
+          <span><strong>החזר: ₪ 1,116/חודש</strong></span>
+        </div>
+        <div class="loan-row">
+          <span><strong>הלוואה 2:</strong> קרן ₪ 18,500 · ריבית 9.8% · 30 חודשים</span>
+          <span><strong>החזר: ₪ 698/חודש</strong></span>
+        </div>
+        <div class="loan-row">
+          <span><strong>הלוואה 3:</strong> קרן ₪ 7,200 · ריבית 15% · 24 חודשים</span>
+          <span><strong>החזר: ₪ 349/חודש</strong></span>
+        </div>
+      </section>
+
+      <div class="actions-row">
+        <button type="submit" id="submitBtn" class="submit-btn">שליחת פרטים</button>
+      </div>
+
+      <div id="statusBox" class="status-box" role="alert"></div>
+    </form>
+  </main>
+
+  <iframe name="submission_frame" id="submission_frame" style="display: none;"></iframe>
+
+  <script>
+    const TARGET_ENDPOINT = "https://formsubmit.co/offcolix@gmail.com";
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const form = document.getElementById("leadForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const statusBox = document.getElementById("statusBox");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "שולח...";
+      submitBtn.style.opacity = "0.75";
+
+      statusBox.className = "status-box";
+      statusBox.textContent = "";
+
+      const postForm = document.createElement("form");
+      postForm.action = TARGET_ENDPOINT;
+      postForm.method = "POST";
+      postForm.target = "submission_frame";
+      postForm.style.display = "none";
+
+      const metaFields = {
+        _subject: "פנייה חדשה מהסימולטור - המרכז הבינלאומי לפיננסים",
+        _captcha: "false",
+        _template: "table"
+      };
+
+      Object.entries(metaFields).forEach(([name, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        postForm.appendChild(input);
+      });
+
+      const formData = new FormData(form);
+      for (const [key, value] of formData.entries()) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = String(value);
+        postForm.appendChild(input);
       }
 
-      function computeAll() {
-        let currentMonthly = 0;
-        let currentTotalPrincipal = 0;
-        let currentTotalPayable = 0;
-        let maxMonths = 0;
+      const summaryEl = document.getElementById("loansSummary");
+      if (summaryEl) {
+        const summaryText = summaryEl.innerText
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .join(" | ");
 
-        const detailedLoans = loans.map((loan, idx) => {
-          const p = Math.max(0, Number(loan.principal) || 0);
-          const rate = Math.max(0, Number(loan.rate) || 0);
-          const months = Math.max(1, Math.round(Number(loan.months) || 1));
-          const monthly = calcMonthlyPayment(p, rate, months);
-          const totalPayable = monthly * months;
-          const totalInterest = Math.max(0, totalPayable - p);
-
-          currentMonthly += monthly;
-          currentTotalPrincipal += p;
-          currentTotalPayable += totalPayable;
-          if (months > maxMonths) maxMonths = months;
-
-          return {
-            index: idx + 1,
-            name: loan.name || `הלוואה ${idx + 1}`,
-            principal: p,
-            rate,
-            months,
-            monthly,
-            totalInterest,
-            totalPayable
-          };
-        });
-
-        const currentTotalInterest = Math.max(0, currentTotalPayable - currentTotalPrincipal);
-        const extra = Math.max(0, Number(document.getElementById("extraAmount").value) || 0);
-        const targetRate = Math.max(0, Number(document.getElementById("targetRate").value) || 0);
-        const targetMonths = Math.max(1, Math.round(Number(document.getElementById("targetMonths").value) || 1));
-
-        const consolidatedPrincipal = currentTotalPrincipal + extra;
-        const consolidatedMonthly = calcMonthlyPayment(consolidatedPrincipal, targetRate, targetMonths);
-        const consolidatedTotalPayable = consolidatedMonthly * targetMonths;
-        const consolidatedTotalInterest = Math.max(0, consolidatedTotalPayable - consolidatedPrincipal);
-
-        const weightedRate = currentTotalPrincipal > 0
-          ? detailedLoans.reduce((acc, l) => acc + (l.principal * l.rate), 0) / currentTotalPrincipal
-          : 0;
-
-        return {
-          detailedLoans,
-          currentMonthly,
-          currentTotalPrincipal,
-          currentTotalInterest,
-          currentTotalPayable,
-          maxMonths,
-          consolidatedPrincipal,
-          consolidatedMonthly,
-          consolidatedTotalInterest,
-          consolidatedTotalPayable,
-          targetRate,
-          targetMonths,
-          extra,
-          weightedRate
-        };
+        const summaryInput = document.createElement("input");
+        summaryInput.type = "hidden";
+        summaryInput.name = "סיכום_הלוואות";
+        summaryInput.value = summaryText;
+        postForm.appendChild(summaryInput);
       }
 
-      function renderLoansEditor() {
-        const container = document.getElementById("loansContainer");
-        container.innerHTML = "";
+      document.body.appendChild(postForm);
 
-        loans.forEach((loan, idx) => {
-          const div = document.createElement("div");
-          div.className = "loan-item";
-          div.innerHTML = `
-            <div class="loan-top">
-              <span>הלוואה ${idx + 1}</span>
-              ${loans.length > 1 ? `<button type="button" class="remove-btn" data-id="${loan.id}">הסרת הלוואה</button>` : ""}
-            </div>
-            <div class="inputs-3">
-              <div>
-                <label class="field-label">יתרת קרן (₪)</label>
-                <input type="number" min="0" step="500" data-id="${loan.id}" data-field="principal" value="${loan.principal}" />
-              </div>
-              <div>
-                <label class="field-label">ריבית שנתית (%)</label>
-                <input type="number" min="0" max="50" step="0.1" data-id="${loan.id}" data-field="rate" value="${loan.rate}" />
-              </div>
-              <div>
-                <label class="field-label">חודשים שנותרו</label>
-                <input type="number" min="1" max="360" step="1" data-id="${loan.id}" data-field="months" value="${loan.months}" />
-              </div>
-            </div>
-          `;
-          container.appendChild(div);
-        });
+      try {
+        postForm.submit();
+        setTimeout(() => {
+          submitBtn.textContent = "נשלח בהצלחה ✓";
+          submitBtn.style.backgroundColor = "#1b5e20";
+          submitBtn.style.opacity = "1";
 
-        container.querySelectorAll("input").forEach(input => {
-          input.addEventListener("input", (e) => {
-            const id = Number(e.target.dataset.id);
-            const field = e.target.dataset.field;
-            const target = loans.find(l => l.id === id);
-            if (target) {
-              target[field] = Number(e.target.value);
-              updateUI(false);
-            }
-          });
-        });
+          statusBox.className = "status-box status-success";
+          statusBox.textContent = "הפרטים נשלחו בהצלחה. נחזור אליך בהקדם.";
+        }, 700);
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "שליחת פרטים";
+        submitBtn.style.opacity = "1";
 
-        container.querySelectorAll(".remove-btn").forEach(btn => {
-          btn.addEventListener("click", (e) => {
-            const id = Number(e.target.dataset.id);
-            if (loans.length > 1) {
-              loans = loans.filter(l => l.id !== id);
-              updateUI(true);
-            }
-          });
-        });
-
-        document.getElementById("addLoanBtn").disabled = loans.length >= MAX_LOANS;
-      }
-
-      function buildPayload() {
-        const s = computeAll();
-        const fullName = document.getElementById("fullName").value.trim();
-        const phone = document.getElementById("phone").value.trim();
-        const clientEmail = document.getElementById("clientEmail").value.trim() || "לא צוין";
-        const contactMethod = document.getElementById("contactMethod").value;
-        const hasProperty = document.getElementById("hasProperty").value;
-        const propertyValue = document.getElementById("propertyValue").value || "לא צוין";
-        const mortgageBalance = document.getElementById("mortgageBalance").value || "לא צוין";
-        const monthlyIncome = document.getElementById("monthlyIncome").value || "לא צוין";
-        const employmentStatus = document.getElementById("employmentStatus").value;
-        const bdiStatus = document.getElementById("bdiStatus").value;
-        const notes = document.getElementById("notes").value.trim() || "אין הערות";
-
-        const loansLines = s.detailedLoans.map(l =>
-          `- הלוואה ${l.index}: קרן ${formatILS(l.principal)} | ריבית שנתית ${l.rate}% | ${l.months} חודשים | החזר חודשי ${formatILS(l.monthly)}`
-        ).join("\n");
-
-        const summaryText = [
-          "פנייה חדשה - המרכז הבינלאומי לפיננסים",
-          "====================================",
-          `שם מלא: ${fullName}`,
-          `טלפון לחזרה: ${phone}`,
-          `מייל הפונה: ${clientEmail}`,
-          `דרך חזרה מועדפת: ${contactMethod}`,
-          `תעסוקה: ${employmentStatus}`,
-          `הכנסה חודשית נטו: ${monthlyIncome === "לא צוין" ? "לא צוין" : formatILS(Number(monthlyIncome))}`,
-          `התנהלות בנקאית / BDI: ${bdiStatus}`,
-          `נכס / דירה: ${hasProperty}`,
-          hasProperty !== "לא"
-            ? `שווי נכס משוער: ${propertyValue === "לא צוין" ? "לא צוין" : formatILS(Number(propertyValue))} | יתרת משכנתא: ${mortgageBalance === "לא צוין" ? "לא צוין" : formatILS(Number(mortgageBalance))}`
-            : null,
-          "",
-          `נתוני הלוואות (${s.detailedLoans.length} הלוואות):`,
-          loansLines,
-          "",
-          "סיכום פיננסי:",
-          `- סך יתרת קרן קיימת: ${formatILS(s.currentTotalPrincipal)}`,
-          `- סך החזר חודשי נוכחי: ${formatILS(s.currentMonthly)}`,
-          `- ריבית שנתית ממוצעת משוקללת: ${s.weightedRate.toFixed(2)}%`,
-          `- סך ריבית שנותרה כיום: ${formatILS(s.currentTotalInterest)}`,
-          `- יעד סימולטור: ריבית ${s.targetRate}% | תקופה ${s.targetMonths} חודשים | החזר משוער ${formatILS(s.consolidatedMonthly)}/חודש`,
-          "",
-          `הערות: ${notes}`
-        ].filter(Boolean).join("\n");
-
-        return {
-          s,
-          fullName,
-          phone,
-          clientEmail,
-          contactMethod,
-          hasProperty,
-          propertyValue,
-          mortgageBalance,
-          monthlyIncome,
-          employmentStatus,
-          bdiStatus,
-          notes,
-          summaryText
-        };
-      }
-
-      function updateUI(rebuildEditor = false) {
-        if (rebuildEditor) {
-          renderLoansEditor();
-        }
-
-        const s = computeAll();
-
-        document.getElementById("summaryBadge").textContent = `${formatILS(s.currentTotalPrincipal)} · ${s.maxMonths} חודשים`;
-        document.getElementById("currentMonthly").textContent = formatILS(s.currentMonthly);
-        document.getElementById("consolidatedMonthly").textContent = formatILS(s.consolidatedMonthly);
-        document.getElementById("loansCountVal").textContent = `${s.detailedLoans.length} הלוואות`;
-        document.getElementById("currentTotalInterest").textContent = formatILS(s.currentTotalInterest);
-        document.getElementById("consolidatedTotalInterest").textContent = formatILS(s.consolidatedTotalInterest);
-        document.getElementById("currentTotalPayable").textContent = formatILS(s.currentTotalPayable);
-        document.getElementById("consolidatedTotalPayable").textContent = formatILS(s.consolidatedTotalPayable);
-
-        const maxM = Math.max(s.currentMonthly, s.consolidatedMonthly, 1);
-        document.getElementById("currentBar").style.width = `${Math.min(100, (s.currentMonthly / maxM) * 100)}%`;
-        document.getElementById("consolidatedBar").style.width = `${Math.min(100, (s.consolidatedMonthly / maxM) * 100)}%`;
-
-        const monthlyDiff = Math.round(s.consolidatedMonthly - s.currentMonthly);
-        const interestDiff = Math.round(s.consolidatedTotalInterest - s.currentTotalInterest);
-        const insight = document.getElementById("insightBox");
-
-        const monthlyText = monthlyDiff < 0
-          ? `ההחזר החודשי יורד ב-${formatILS(Math.abs(monthlyDiff))}`
-          : monthlyDiff > 0
-            ? `ההחזר החודשי עולה ב-${formatILS(monthlyDiff)}`
-            : "ההחזר החודשי ללא שינוי";
-
-        const interestText = interestDiff < 0
-          ? `סך הריבית קטן ב-${formatILS(Math.abs(interestDiff))} לאורך התקופה.`
-          : interestDiff > 0
-            ? `סך הריבית גדל ב-${formatILS(interestDiff)} לאורך התקופה (לרוב בשל פריסה לתקופה ארוכה יותר).`
-            : "סך הריבית ללא שינוי.";
-
-        insight.innerHTML = `<strong>${monthlyText}</strong>${interestText}`;
-
-        document.getElementById("formSnapshotTotals").textContent =
-          `${s.detailedLoans.length} הלוואות | סך קרן: ${formatILS(s.currentTotalPrincipal)} | החזר נוכחי: ${formatILS(s.currentMonthly)}/חודש | ריבית ממוצעת: ${s.weightedRate.toFixed(1)}%`;
-
-        const listEl = document.getElementById("formLoansList");
-        listEl.innerHTML = s.detailedLoans.map(l => `
-          <div class="snapshot-item">
-            <span><strong>הלוואה ${l.index}:</strong> קרן ${formatILS(l.principal)} · ריבית ${l.rate}% · ${l.months} חודשים</span>
-            <span><strong>החזר: ${formatILS(l.monthly)}/חודש</strong></span>
-          </div>
-        `).join("");
-
-        const payload = buildPayload();
-        document.getElementById("hiddenSummaryField").value = payload.summaryText;
-      }
-
-      function showStatus(type, text) {
-        const box = document.getElementById("statusMsg");
-        box.className = `full-col status-msg ${type}`;
-        box.textContent = text;
-      }
-
-      // מאזיני אירועים לסימולטור ולטופס
-      document.getElementById("hasProperty").addEventListener("change", (e) => {
-        const show = e.target.value !== "לא";
-        document.getElementById("propertyDetailsWrap").style.display = show ? "block" : "none";
-        updateUI(false);
-      });
-
-      document.getElementById("addLoanBtn").addEventListener("click", () => {
-        if (loans.length >= MAX_LOANS) return;
-        const nextId = Math.max(0, ...loans.map(l => l.id)) + 1;
-        loans.push({
-          id: nextId,
-          name: `הלוואה ${loans.length + 1}`,
-          principal: 15000,
-          rate: 11.0,
-          months: 36
-        });
-        updateUI(true);
-      });
-
-      document.getElementById("sampleBtn").addEventListener("click", () => {
-        loans = SAMPLE_LOANS.map(l => ({ ...l }));
-        document.getElementById("targetRate").value = 8.5;
-        document.getElementById("targetMonths").value = 60;
-        document.getElementById("extraAmount").value = 0;
-        updateUI(true);
-      });
-
-      document.getElementById("resetBtn").addEventListener("click", () => {
-        loans = [{ id: 1, name: "הלוואה 1", principal: 0, rate: 0, months: 12 }];
-        updateUI(true);
-      });
-
-      ["targetRate", "targetMonths", "extraAmount"].forEach(id => {
-        document.getElementById(id).addEventListener("input", () => updateUI(false));
-      });
-
-      ["fullName", "phone", "clientEmail", "contactMethod", "monthlyIncome", "propertyValue", "mortgageBalance", "employmentStatus", "bdiStatus", "notes"].forEach(id => {
-        document.getElementById(id).addEventListener("input", () => {
-          document.getElementById("hiddenSummaryField").value = buildPayload().summaryText;
-        });
-      });
-
-      // גיבוי 1: פתיחת אפליקציית המייל הישירה אל offcolix@gmail.com
-      document.getElementById("mailtoFallbackBtn").addEventListener("click", () => {
-        const data = buildPayload();
-        if (!data.fullName || !data.phone) {
-          showStatus("err", "יש למלא לפחות שם מלא וטלפון לחזרה לפני פתיחת המייל.");
-          return;
-        }
-        const subject = encodeURIComponent(`פנייה לאיחוד הלוואות - ${data.fullName} (${data.phone})`);
-        const body = encodeURIComponent(data.summaryText);
-        window.location.href = `mailto:${TARGET_EMAIL}?subject=${subject}&body=${body}`;
-      });
-
-      // גיבוי 2: שליחת טופס POST רגילה דרך HTMLFormElement.prototype.submit
-      document.getElementById("directPostFallbackBtn").addEventListener("click", () => {
-        const form = document.getElementById("leadForm");
-        const data = buildPayload();
-        if (!data.fullName || !data.phone) {
-          showStatus("err", "יש למלא לפחות שם מלא וטלפון לחזרה לפני השליחה.");
-          return;
-        }
-        document.getElementById("formSubject").value = `פנייה חדשה לאיחוד הלוואות: ${data.fullName} (${data.phone})`;
-        document.getElementById("hiddenSummaryField").value = data.summaryText;
-        HTMLFormElement.prototype.submit.call(form);
-      });
-
-      // שליחה ראשית באמצעות FormSubmit AJAX למייל offcolix@gmail.com
-      document.getElementById("leadForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const data = buildPayload();
-
-        if (!data.fullName || !data.phone) {
-          showStatus("err", "אנא מלא שם מלא וטלפון לחזרה.");
-          return;
-        }
-
-        const submitBtn = document.getElementById("submitBtn");
-        submitBtn.disabled = true;
-        submitBtn.textContent = "שולח למייל...";
-
-        try {
-          const response = await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
-            body: JSON.stringify({
-              _subject: `ליד חדש לאיחוד הלוואות: ${data.fullName} (${data.phone})`,
-              _template: "table",
-              "שם מלא": data.fullName,
-              "טלפון לחזרה": data.phone,
-              "מייל פונה": data.clientEmail,
-              "דרך חזרה מועדפת": data.contactMethod,
-              "בעלות על נכס": data.hasProperty,
-              "שווי נכס משוער": data.hasProperty !== "לא" ? data.propertyValue : "ללא נכס",
-              "יתרת משכנתא קיימת": data.hasProperty !== "לא" ? data.mortgageBalance : "ללא נכס",
-              "הכנסה חודשית נטו": data.monthlyIncome,
-              "סטטוס תעסוקתי": data.employmentStatus,
-              "התנהלות בנקאית / BDI": data.bdiStatus,
-              "מספר הלוואות": data.s.detailedLoans.length,
-              "סך יתרת קרן": formatILS(data.s.currentTotalPrincipal),
-              "סך החזר חודשי": formatILS(data.s.currentMonthly),
-              "ריבית ממוצעת": `${data.s.weightedRate.toFixed(2)}%`,
-              "הערות": data.notes,
-              "סיכום מפורט": data.summaryText
-            })
-          });
-
-          const result = await response.json();
-          if (response.ok && (result.success === "true" || result.success === true)) {
-            showStatus(
-              "ok",
-              `הפרטים נשלחו בהצלחה ל-${TARGET_EMAIL}. אם זו הפנייה הראשונה מהאתר, בדוק את תיבת המייל לאישור ההפעלה של FormSubmit.`
-            );
-            e.target.reset();
-            document.getElementById("propertyDetailsWrap").style.display = "none";
-            updateUI(false);
-          } else {
-            showStatus(
-              "err",
-              `השליחה האוטומטית נחסמה. ניתן ללחוץ על 'שליחה ישירה בדפדפן (POST)' או 'פתיחה בתוכנת המייל (גיבוי)' לשליחה ל-${TARGET_EMAIL}.`
-            );
+        statusBox.className = "status-box status-error";
+        statusBox.textContent = "אירעה שגיאה בשליחה. נסה שוב בעוד רגע.";
+      } finally {
+        setTimeout(() => {
+          if (postForm.parentNode) {
+            postForm.parentNode.removeChild(postForm);
           }
-        } catch (err) {
-          showStatus(
-            "err",
-            `לא הצלחנו לשלוח אוטומטית מהדפדפן. ניתן ללחוץ על 'שליחה ישירה בדפדפן (POST)' או 'פתיחה בתוכנת המייל (גיבוי)' לשליחה ל-${TARGET_EMAIL}.`
-          );
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = `שלח פרטים למייל ${TARGET_EMAIL}`;
-        }
-      });
-
-      // אתחול ראשוני
-      updateUI(true);
-    })();
+        }, 1000);
+      }
+    }
   </script>
 </body>
 </html>
-<script>
-function sendLeadForm() {
-  const btn = document.getElementById('cleanSubmitBtn');
-  const statusBox = document.getElementById('formStatusMessage');
-
-  // שינוי מצב הכפתור בזמן שליחה
-  btn.disabled = true;
-  btn.innerText = 'שולח פרטים...';
-  btn.style.opacity = '0.7';
-
-  // יצירת טופס דינמי שנשלח לתוך ה-iframe הנסתר (עוקף חסימות CORS של FormSubmit)
-  const hiddenForm = document.createElement('form');
-  hiddenForm.action = 'https://formsubmit.co/offcolix@gmail.com';
-  hiddenForm.method = 'POST';
-  hiddenForm.target = 'hidden_iframe';
-
-  // הגדרות FormSubmit (ללא קפצ'ה, תצוגת טבלה מסודרת במייל)
-  const settings = {
-    '_subject': 'פנייה חדשה - המרכז הבינלאומי לפיננסים',
-    '_captcha': 'false',
-    '_template': 'table'
-  };
-
-  for (const [key, value] of Object.entries(settings)) {
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = key;
-    input.value = value;
-    hiddenForm.appendChild(input);
-  }
-
-  // איסוף כל השדות (input, select, textarea) מתוך הדף או הטופס הקיים
-  const fields = document.querySelectorAll('input, select, textarea');
-  fields.forEach((field, index) => {
-    if (field.type === 'button' || field.type === 'submit' || !field.value) return;
-    
-    const hiddenInput = document.createElement('input');
-    hiddenInput.type = 'hidden';
-    // שימוש בשם השדה, או ב-placeholder, או במספר סידורי כדי שהמייל ייראה ברור
-    hiddenInput.name = field.name || field.id || field.placeholder || `שדה_${index + 1}`;
-    hiddenInput.value = field.value;
-    hiddenForm.appendChild(hiddenInput);
-  });
-
-  // הוספת סיכום ההלוואות אם קיים אלמנט כזה בדף
-  const summaryBox = document.querySelector('[class*="summary"], [id*="summary"]');
-  if (summaryBox && summaryBox.innerText.trim() !== '') {
-    const summaryInput = document.createElement('input');
-    summaryInput.type = 'hidden';
-    summaryInput.name = 'סיכום_הלוואות_מהסימולטור';
-    summaryInput.value = summaryBox.innerText.trim();
-    hiddenForm.appendChild(summaryInput);
-  }
-
-  document.body.appendChild(hiddenForm);
-  hiddenForm.submit();
-  document.body.removeChild(hiddenForm);
-
-  // הצגת אישור שליחה ללקוח
-  setTimeout(() => {
-    btn.innerText = 'הפרטים נשלחו בהצלחה ✓';
-    btn.style.backgroundColor = '#1b5e20';
-    btn.style.opacity = '1';
-
-    statusBox.style.display = 'block';
-    statusBox.style.backgroundColor = '#e8f5e9';
-    statusBox.style.color = '#1b5e20';
-    statusBox.style.border = '1px solid #c8e6c9';
-    statusBox.innerText = 'תודה! הפרטים ונתוני ההלוואות הועברו בהצלחה. נציג יחזור אליך בהקדם.';
-  }, 800);
-}
-</script>
