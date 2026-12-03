@@ -660,148 +660,35 @@
       </div>
     </section>
 
-    <!-- טופס השארת פרטים (שליחה ל-offcolix@gmail.com בלבד) -->
-    <section id="contact-form" class="lead-section" aria-label="טופס השארת פרטים">
-      <div class="card">
-        <span class="eyebrow">בדיקת התאמה אישית</span>
-        <h2 style="margin: 0 0 6px; font-size: 1.55rem; color: var(--teal-dark);">השארת פרטים ונתוני הלוואות</h2>
-        <p style="margin: 0 0 20px; color: var(--muted);">
-          הפרטים האישיים, פירוט ההלוואות, ההחזר החודשי, הריביות ונתוני הנכס יישלחו ישירות למייל
-          <strong>offcolix@gmail.com</strong>.
-        </p>
+    <!-- אזור שליחה נקי עם כפתור יחיד -->
+<div class="submit-container" style="margin-top: 24px; text-align: left;">
+  <button type="button" id="cleanSubmitBtn" onclick="sendLeadForm()" style="
+    background-color: #0b2e26;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 36px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  ">
+    שליחת פרטים לבדיקה
+  </button>
+</div>
 
-        <!-- טופס HTML רגיל משמש לגיבוי POST ישיר במידת הצורך -->
-        <form
-          id="leadForm"
-          class="form-grid"
-          action="https://formsubmit.co/offcolix@gmail.com"
-          method="POST"
-          novalidate
-        >
-          <input type="hidden" name="_subject" id="formSubject" value="פנייה חדשה לאיחוד הלוואות" />
-          <input type="hidden" name="_template" value="table" />
-          <input type="hidden" name="_captcha" value="false" />
-          <input type="hidden" name="פירוט_הלוואות_ומצב_פיננסי" id="hiddenSummaryField" value="" />
+<!-- הודעת סטטוס נקייה למשתמש -->
+<div id="formStatusMessage" style="
+  display: none;
+  margin-top: 16px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+"></div>
 
-          <div>
-            <label class="field-label" for="fullName">שם מלא *</label>
-            <input type="text" id="fullName" name="שם_מלא" required placeholder="לדוגמה: ניב כהן" />
-          </div>
-
-          <div>
-            <label class="field-label" for="phone">טלפון לחזרה *</label>
-            <input type="tel" id="phone" name="טלפון_לחזרה" required placeholder="050-0000000" />
-          </div>
-
-          <div>
-            <label class="field-label" for="clientEmail">אימייל של הפונה</label>
-            <input type="email" id="clientEmail" name="אימייל_הפונה" placeholder="name@example.com" />
-          </div>
-
-          <div>
-            <label class="field-label" for="contactMethod">איך נוח לחזור אליך? *</label>
-            <select id="contactMethod" name="דרך_חזרה_מועדפת">
-              <option value="שיחת טלפון">שיחת טלפון</option>
-              <option value="מייל">מייל</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="field-label" for="hasProperty">האם יש בבעלותך נכס / דירה? *</label>
-            <select id="hasProperty" name="בעלות_על_נכס">
-              <option value="לא">לא</option>
-              <option value="כן - נכס ללא משכנתא">כן - נכס ללא משכנתא</option>
-              <option value="כן - נכס עם משכנתא קיימת">כן - נכס עם משכנתא קיימת</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="field-label" for="monthlyIncome">הכנסה חודשית נטו (₪)</label>
-            <input type="number" id="monthlyIncome" name="הכנסה_חודשית_נטו" min="0" step="500" placeholder="לדוגמה: 14500" />
-          </div>
-
-          <div id="propertyDetailsWrap" class="full-col" style="display: none;">
-            <div class="inputs-2">
-              <div>
-                <label class="field-label" for="propertyValue">שווי משוער של הנכס (₪)</label>
-                <input type="number" id="propertyValue" name="שווי_נכס_משוער" min="0" step="10000" placeholder="לדוגמה: 1850000" />
-              </div>
-              <div>
-                <label class="field-label" for="mortgageBalance">יתרת משכנתא קיימת (₪)</label>
-                <input type="number" id="mortgageBalance" name="יתרת_משכנתא_קיימת" min="0" step="10000" placeholder="לדוגמה: 750000" />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="field-label" for="employmentStatus">סטטוס תעסוקתי</label>
-            <select id="employmentStatus" name="סטטוס_תעסוקתי">
-              <option value="שכיר">שכיר</option>
-              <option value="עצמאי">עצמאי</option>
-              <option value="שכיר + עצמאי">שכיר + עצמאי</option>
-              <option value="אחר">אחר</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="field-label" for="bdiStatus">התנהלות בנקאית / BDI</label>
-            <select id="bdiStatus" name="התנהלות_בנקאית_BDI">
-              <option value="תקינה">תקינה</option>
-              <option value="חריגות קלות / עומס">חריגות קלות / עומס</option>
-              <option value="החזרים שנדחו / הגבלה">החזרים שנדחו / הגבלה</option>
-              <option value="לא ידוע לי">לא ידוע לי</option>
-            </select>
-          </div>
-
-          <div class="full-col">
-            <label class="field-label" for="notes">הערות נוספות / מטרת האיחוד</label>
-            <textarea id="notes" name="הערות_נוספות" rows="3" placeholder="למשל: להוריד החזר חודשי מתחת ל-1,800 ש״ח, לסגור מינוס..."></textarea>
-          </div>
-
-          <div class="full-col loans-snapshot">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <strong style="color:var(--teal-dark);">סיכום ההלוואות שיישלח למייל:</strong>
-              <span id="formSnapshotTotals" style="font-weight:700; color:var(--teal-dark);"></span>
-            </div>
-            <div id="formLoansList"></div>
-          </div>
-
-          <div class="full-col" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:6px;">
-            <button type="submit" class="btn-primary" id="submitBtn">שלח פרטים למייל offcolix@gmail.com</button>
-            <button type="button" class="btn-outline" id="mailtoFallbackBtn">פתיחה בתוכנת המייל (גיבוי)</button>
-            <button type="button" class="btn-outline" id="directPostFallbackBtn">שליחה ישירה בדפדפן (POST)</button>
-          </div>
-
-          <div id="statusMsg" class="full-col status-msg" role="status" aria-live="polite"></div>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <span>המרכז הבינלאומי לפיננסים · פניות נשלחות ל-offcolix@gmail.com</span>
-      <span>החישוב בסימולטור הוא אינדיקטיבי ואינו מהווה הצעה מחייבת</span>
-    </div>
-  </footer>
-
-  <script>
-    (function () {
-      const TARGET_EMAIL = "offcolix@gmail.com";
-      const MAX_LOANS = 8;
-
-      const SAMPLE_LOANS = [
-        { id: 1, name: "הלוואה 1", principal: 42000, rate: 12.5, months: 48 },
-        { id: 2, name: "הלוואה 2", principal: 18500, rate: 9.8, months: 30 },
-        { id: 3, name: "הלוואה 3", principal: 7200, rate: 15.0, months: 24 }
-      ];
-
-      let loans = SAMPLE_LOANS.map(l => ({ ...l }));
-
-      function formatILS(num) {
-        const n = Number.isFinite(num) ? Math.round(num) : 0;
-        return "₪ " + n.toLocaleString("he-IL");
-      }
+<!-- iframe נסתר שמונע חסימת CORS ומעביר את הטופס ברקע בלי לרענן את העמוד -->
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
 
       // חישוב החזר חודשי לפי לוח שפיצר
       function calcMonthlyPayment(principal, annualRate, months) {
